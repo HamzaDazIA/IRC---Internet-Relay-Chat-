@@ -695,6 +695,3 @@ Open multiple terminal windows with different `nc` or `irssi` sessions to test:
 
 - [HamzaDazIA](https://github.com/HamzaDazIA)
 
----
-
-> **Note:** This project follows the 43 School norm. Written in C++98 with no external libraries.
