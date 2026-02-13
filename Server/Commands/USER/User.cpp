@@ -49,8 +49,11 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 it_client->second.setRealname(Help::clear_stirng(commandss[4]));
                 if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                 {
-                    it_client->second.setRegistered(true);
-                    server->wellcomeMSG(it_client);
+                    if (it_client->second.isRegistered() == false)
+                    {
+                        it_client->second.setRegistered(true);
+                        server->wellcomeMSG(it_client);
+                    }
                 }
             }
         }
