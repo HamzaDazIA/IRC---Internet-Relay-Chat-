@@ -33,7 +33,7 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
 
     if (commandss[0] == this->upper || commandss[0] == this->lower)
     {
-        if (it_client->second.isAuthenticated())
+        if (it_client->second.isRegistered())
         {
             std::string err = ERR_ALREADYREGISTERED(it_client->second.getNickname());
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
