@@ -36,8 +36,6 @@ bool Nick::parsingNICK(std::string &nick)
 
 int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::iterator &it_client)
 {
-
-
     if (commandss[0] == this->upper || commandss[0] == this->lower) 
     {
         // Client must be authenticated (PASS) before setting nickname
@@ -46,7 +44,6 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
             // Check if nickname parameter is provided
             if (commandss.size() < 2)
             {
-
                 std::string nick = Help::nick_name(it_client->second.getNickname());
                 std::string err = ERR_NONICKNAMEGIVEN(nick);
                 if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
@@ -57,7 +54,6 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
             }
             else
             {
-
                 bool status = this->parsingNICK(commandss[1]);
                 if (status == false)
                 {
@@ -70,14 +66,14 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     throw 432;
                 }
                 else
-                {
+                {  
                     try
                     {
                         // Try to register/update nickname
                         std::string oldNickname = it_client->second.getNickname();
-                        server->set_newNICKNAMEs(commandss[1], oldNickname);
+                        server->check_nickname(commandss[1], oldNickname);
                         it_client->second.setNickname(commandss[1]);
-
+                        server->set_NickNames(commandss[1], it_client);
                         if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                         {
                             if (it_client->second.isRegistered() == false)
@@ -86,6 +82,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                                 server->wellcomeMSG(it_client);
                             }
                         }
+
                     }
                     catch (int e)
                     {
@@ -104,13 +101,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         }
         else
         {
-            std::string nick_name = Help::nick_name(it_client->second.getNickname());
-            std::string err = ERR_PASSWDMISMATCH(nick_name);
-            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
-            {
-                throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
-            }
-            throw 464; // Causes client disconnect
+            throw 464;
         }
             
     }

@@ -16,6 +16,7 @@ class Client
        
     public:
         Client();
+
         ~Client();
         //getters and setters
             std::string getBuffer() const;

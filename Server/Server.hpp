@@ -32,21 +32,22 @@ class Server
         std::string password;
         std::vector<struct pollfd> fds;
         std::map<int, Client> clients;
-        std::set<std::string> nicknames;
         std::string serverNAME;
         std::string serverVERSION;
-    public :
+        std::map<std::string, Client *> nick_names;
+
+    public:
         Server();
         Server(int port, std::string password);
         ~Server();
         int get_port(void) const ;
         std::string  get_password(void) const;
         void start_server(void);
-
-        //set Containers
-            void set_newNICKNAMEs(std::string nickname , std::string old);
-
-            void fd_to_NonBlocking(int &fd);
+        void removeNickMap(std::string nick);
+        // set Containers
+        void check_nickname(std::string nickname, std::string old);
+        void set_NickNames(std::string Nick, std::map<int, Client>::iterator &client);
+        void fd_to_NonBlocking(int &fd);
 
         //handel clients
             void handelNewClient(int &server_fd);

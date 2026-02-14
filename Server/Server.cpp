@@ -10,7 +10,10 @@ Server::Server(int port, std::string password)
     this->password = password;
 }
 
-Server::~Server(){}
+Server::~Server(){
+    for (size_t i = 0; i < fds.size(); i++)
+        close(fds[i].fd);
+}
 
 int Server::get_port(void) const{
     return this->port;
@@ -20,6 +23,17 @@ int Server::get_port(void) const{
 std::string Server::get_password() const
 {
     return this->password;
+}
+
+void Server::removeNickMap(std::string nick) 
+{
+    std::map<std::string, Client *>::iterator it = this->nick_names.find(nick);
+
+    if (it != this->nick_names.end())
+    {
+        this->nick_names.erase(it);
+    }
+
 }
 
 void Server::fd_to_NonBlocking(int &fd)
@@ -37,24 +51,21 @@ void Server::fd_to_NonBlocking(int &fd)
     }
 
 }
-
-void Server::set_newNICKNAMEs(std::string nick , std::string old)
+void Server::set_NickNames(std::string nick , std::map<int , Client>::iterator &it)
 {
-
-    if (this->nicknames.find(nick) != this->nicknames.end())
-    {
-        throw 433; // ERR_NICKNAMEINUSE - nickname collision
-    }
-    if (!old.empty())
-    {
-        this->nicknames.erase(old);
-    }
-
-    this->nicknames.insert(nick);
-    
+    this->nick_names.insert(std::make_pair(nick, &it->second));
 }
+void Server::check_nickname(std::string nick , std::string old)
+{
+    if (this->nick_names.find(nick) != this->nick_names.end())
+    {
+        throw 433;
+    }
 
+    !old.empty() ? nick_names.erase(old) : 0;
+    return;
 
+}
 
 void Server::handelNewClient(int &server_fd)
 {
@@ -80,7 +91,7 @@ void Server::handelNewClient(int &server_fd)
     obj.setFd(newClient_fd);
     
     this->clients.insert(std::make_pair(newClient_fd, obj));
-
+    
 }
 
 void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
@@ -209,8 +220,14 @@ void Server::handelClient(struct pollfd &even_client)
         // 464 ERR_PASSWDMISMATCH - Wrong password, disconnect client
         if (err == 464)
         {
-           std::cout << "Disconnecting client " << even_client.fd << " due to PASSWDMISMATCH." << std::endl;
-              throw -1;
+            std::string nick_name = Help::nick_name(it->second.getNickname());
+            std::string err = ERR_PASSWDMISMATCH(nick_name);
+            if (send(it->first, err.c_str(), err.length(), 0) < 0)
+            {
+                throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
+            }
+            std::cout << "Disconnecting client " << even_client.fd << " due to PASSWDMISMATCH." << std::endl;
+            throw -1;
         }
 
         if (err == 431)
@@ -306,14 +323,11 @@ void Server::start_server(void)
                             std::map<int, Client>::iterator it = this->clients.find(this->fds[i].fd);
                             if (it != this->clients.end())
                             {
+                                
                                 std::string nick = it->second.getNickname();
-                                std::set<std::string>::iterator it_nick  = this->nicknames.find(nick);
-                                if (it_nick != this->nicknames.end())
-                                {
-                                    this->nicknames.erase(it_nick);
-                                }
+                                this->removeNickMap(nick);
+                                this->clients.erase(it);
                             }
-                            this->clients.erase(it);
                             for(std::vector<struct pollfd>::iterator p_it = this->fds.begin(); p_it != this->fds.end(); ++p_it)
                             {
                                 if (p_it->fd == this->fds[i].fd)
