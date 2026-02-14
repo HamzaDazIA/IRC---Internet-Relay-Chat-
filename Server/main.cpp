@@ -1,6 +1,5 @@
 #include "Server.hpp"
 
-
 int main(int ac, char **av)
 {
     if (ac != 3)
@@ -16,21 +15,15 @@ int main(int ac, char **av)
         std::cerr << "Error : The port number is not valide " << std::endl;
         return 1;
     }
-    
     signal(SIGPIPE, SIG_IGN); // had line bash ignori la failte send() ila kan client saker la connexion and not terminate the server
-    
     Server server(static_cast<int> (l_port), av[2]);
-    
-
     try
     {
         server.start_server();
     }
     catch(const std::exception& e)
     {
-
         std::cerr << e.what() << std::endl;
     }
     
-
 }
