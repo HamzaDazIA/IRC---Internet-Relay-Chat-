@@ -15,7 +15,8 @@ Server::~Server(){
         close(fds[i].fd);
 }
 
-int Server::get_port(void) const{
+int Server::get_port(void) const
+{
     return this->port;
 }
 
@@ -79,7 +80,16 @@ void Server::handelNewClient(int &server_fd)
     {
         throw std::runtime_error ("Error ACCEPT: FAILED accept");
     }
-    this->fd_to_NonBlocking(newClient_fd);
+    try
+    {
+        this->fd_to_NonBlocking(newClient_fd);
+    }
+    catch(const std::exception& e)
+    {
+        close(newClient_fd);
+        std::cerr << e.what() << '\n';
+        throw;
+    }
 
     struct pollfd client_poll = {};
     client_poll.fd = newClient_fd;
@@ -298,6 +308,14 @@ void Server::start_server(void)
 
         if (poll_flag == FAILED)
         {
+            if (errno == EINTR) // If poll was interrupted by a signal, we can choose to continue or break the loop
+            {
+                continue ;
+            }
+            else
+            {
+                throw std::runtime_error("Error poll: FAILED polling fds.");
+            }
             throw std::runtime_error("Error poll: FAILED polling fds.");
         }
         for (size_t i = 0 ; i < this->fds.size(); i++)
@@ -334,7 +352,7 @@ void Server::start_server(void)
                                 {
                                     close(p_it->fd);
                                     this->fds.erase(p_it);
-                                    i--; // Adjust index after erasure
+                                    i--;
                                     break;
                                 }
 
