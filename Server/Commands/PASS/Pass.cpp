@@ -53,14 +53,10 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             }
             catch(const std::exception& e)
             {
-                std::string err = ERR_PASSWDMISMATCH(it_client->second.getNickname());
-                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
-                {
-                    throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
-                }
+                std::cerr << e.what() << std::endl;
                 throw 464; // This causes client disconnect in handelClient
             }
-        }
+        }   
         else
         {
             std::string err = ERR_NEEDMOREPARAMS(it_client->second.getNickname(), commandss[0]);

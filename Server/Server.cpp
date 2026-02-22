@@ -3,6 +3,14 @@
 #include "Commands/USER/User.hpp"
 #include "Commands/PASS/Pass.hpp"
 
+int g_signal = 0;
+
+void signalHandler(int sig)
+{
+    (void)sig;
+    g_signal = 1;
+}
+
 Server::Server(){}
 Server::Server(int port, std::string password)
 {
@@ -74,8 +82,6 @@ void Server::handelNewClient(int &server_fd)
     struct sockaddr_in newClient = {};
     socklen_t clientlen = sizeof(newClient);
     int newClient_fd = accept(server_fd, (sockaddr *)&newClient, &clientlen);
-
-    std::cout << "New client connected: " << newClient_fd << std::endl;
     if (newClient_fd == FAILED)
     {
         throw std::runtime_error ("Error ACCEPT: FAILED accept");
@@ -83,6 +89,19 @@ void Server::handelNewClient(int &server_fd)
     try
     {
         this->fd_to_NonBlocking(newClient_fd);
+        
+        struct pollfd client_poll = {};
+        client_poll.fd = newClient_fd;
+        client_poll.events = POLLIN;
+        client_poll.revents = 0;
+        
+        this->fds.push_back(client_poll);
+        Client obj;
+        obj.setFd(newClient_fd);
+        obj.setHostname(inet_ntoa(newClient.sin_addr));
+        this->clients.insert(std::make_pair(newClient_fd, obj));
+        std::cout << "New client connected: " << newClient_fd  << " Hostname: " << obj.getHostname()   << std::endl;
+        
     }
     catch(const std::exception& e)
     {
@@ -90,18 +109,6 @@ void Server::handelNewClient(int &server_fd)
         std::cerr << e.what() << '\n';
         throw;
     }
-
-    struct pollfd client_poll = {};
-    client_poll.fd = newClient_fd;
-    client_poll.events = POLLIN;
-    client_poll.revents = 0;
-
-    this->fds.push_back(client_poll);
-    Client obj;
-    obj.setFd(newClient_fd);
-    
-    this->clients.insert(std::make_pair(newClient_fd, obj));
-    
 }
 
 void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
@@ -300,8 +307,11 @@ void Server::start_server(void)
     fd_info.events = POLLIN;
     fd_info.revents = 0;
     this->fds.push_back(fd_info);
+    signal(SIGINT, signalHandler);
+    signal(SIGTERM, signalHandler);
     int poll_flag = 0;
-    while(true)
+
+    while(!g_signal)
     {
         
         poll_flag = poll(this->fds.data(), this->fds.size(), -1);
@@ -310,7 +320,7 @@ void Server::start_server(void)
         {
             if (errno == EINTR) // If poll was interrupted by a signal, we can choose to continue or break the loop
             {
-                continue ;
+                break ;
             }
             else
             {
@@ -323,9 +333,17 @@ void Server::start_server(void)
             if (this->fds[i].revents & POLLIN)
             {
 
-                if (this->fds[i].fd == server_fd)
+                if (this->fds[i].fd == server_fd)   
                 {
-                    this->handelNewClient(server_fd);
+                    try
+                    {
+                        this->handelNewClient(server_fd);
+                    }
+                    catch(const std::exception& e)
+                    {
+                        std::cerr << e.what() << std::endl;
+                        continue; // Continue accepting new clients even if one fails
+                    }
                 }
                 else
                 {

@@ -13,6 +13,7 @@ class Client
         bool registration;
         std::string buffer;  // Partial messages
         bool authenticated;
+        std::string hostname;
        
     public:
         Client();
@@ -23,6 +24,8 @@ class Client
             void setBuffer(const std::string buf);
             int getFd() const;
             void setFd(int fd);
+            std::string getHostname() const;
+            void setHostname(const std::string host);
             void erase_buffer(size_t start , size_t end);
             //Registration Commands
             std::string getNickname() const;

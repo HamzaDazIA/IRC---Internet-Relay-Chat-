@@ -16,7 +16,7 @@ int main(int ac, char **av)
         return 1;
     }
     signal(SIGPIPE, SIG_IGN); // had line bash ignori la failte send() ila kan client saker la connexion and not terminate the server
-    Server server(static_cast<int> (l_port), av[2]);
+    Server server(static_cast<short> (l_port), av[2]);
     try
     {
         server.start_server();
@@ -25,5 +25,5 @@ int main(int ac, char **av)
     {
         std::cerr << e.what() << std::endl;
     }
-    
+    return 0;
 }

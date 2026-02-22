@@ -5,6 +5,24 @@ Client::Client() : fd(-1), registration(false), authenticated(false) {}
 Client::~Client()
 {
 }
+void Client::setHostname(const std::string host)
+{
+    if (host == "127.0.0.1")
+    {
+        hostname = "localhost";
+        return;
+    }
+    hostname = host;
+}
+std::string Client::getHostname() const
+{
+    if (hostname.empty())
+    {
+        return "Unknown";
+    }
+    return hostname;
+}
+
 std::string Client::getBuffer() const
 {
     return buffer;
