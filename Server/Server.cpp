@@ -114,7 +114,7 @@ void Server::handelNewClient(int &server_fd)
 
 void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
 {
-    std::vector<std::string> commandss = Help::split_command(commad);
+    std::vector<std::string> commandss = Help::split_command(commad);// Split the command into its components (e.g., command and parameters)
     std::string cmd = "CAP";
     Nick nick;
     User user;
@@ -132,6 +132,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
             return ;
         else if (user.execute(commandss, it_client) == 0)
             return;
+            
         else
         {
             std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), commandss[0]);
