@@ -22,3 +22,6 @@ fclean: clean
 	$(RM) $(NAME)
 
 re: fclean all
+
+run : fclean all
+	./$(NAME) 8080 pas $(make clean)

@@ -41,8 +41,9 @@ class Server
         Server(int port, std::string password);
         ~Server();
         int get_port(void) const ;
-        std::string  get_password(void) const;
-        void start_server(void);
+        void run(void);
+        std::string get_password(void) const;
+        int start_server(void);
         void removeNickMap(std::string nick);
         // set Containers
         void check_nickname(std::string nickname, std::string old);

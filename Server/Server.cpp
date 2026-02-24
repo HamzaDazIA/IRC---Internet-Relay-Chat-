@@ -8,6 +8,7 @@ int g_signal = 0;
 void signalHandler(int sig)
 {
     (void)sig;
+    std::cout << "\nSignal received, shutting down server..." << std::endl;
     g_signal = 1;
 }
 
@@ -125,22 +126,6 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
     
     if (commandss.size() > 0)
     {
-        if (commandss[0] ==  cmd)
-        {
-            std::string nick = it_client->second.getNickname();
-            if (nick.empty())
-            {
-                nick = "*"; //because we dont have name of client we replace to be "*"
-            }
-            std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), cmd);
-            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
-            {
-                throw std::runtime_error("Error sending ERR_UNKNOWNCOMMAND to client.");
-            }
-
-            std::cout << "Send 421 to client " << it_client->first << ": " << cmd << std::endl;
-            return ; 
-        }
         if (nick.execute(commandss, it_client) == 0)
             return;
         else if (pass.execute(commandss, it_client) == 0)
@@ -183,6 +168,7 @@ void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
 
 void Server::handelClient(struct pollfd &even_client)
 {
+
     std::map<int, Client>::iterator  it = this->clients.find(even_client.fd);
 
     if (it == this->clients.end())
@@ -204,7 +190,6 @@ void Server::handelClient(struct pollfd &even_client)
             }
             else
             {
-    
                std::cout << "Error receiving data from client " << even_client.fd << std::endl;
                throw -1;
             }
@@ -212,7 +197,6 @@ void Server::handelClient(struct pollfd &even_client)
         else if (bytesRead == 0)
         {
             // Client disconnected gracefully (closed connection)
-
            std::cout << "Client " << even_client.fd << " disconnected." << std::endl;
            throw -1;
         }
@@ -230,7 +214,6 @@ void Server::handelClient(struct pollfd &even_client)
     {
         // Process complete commands from buffer (terminated by \r\n)
         this->handelBuffer(it);
-        
     }
     catch(int err) // Catch integer exceptions thrown by command handlers
     {
@@ -258,50 +241,48 @@ void Server::handelClient(struct pollfd &even_client)
         if (err == 462)
             std::cout << "Send 462 to client " << even_client.fd << ERR_ALREADYREGISTERED(it->second.getNickname());
     }
-
     catch(const std::exception& e)
     {
         std::cerr << e.what() << std::endl;
-        throw -1;
     }
     
 }
 
-
-void Server::start_server(void)
+int Server::start_server()
 {
     std::cout << "Starting server on port " << this->port << "..." << std::endl;
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-
     if (server_fd == FAILED)
     {
         throw std::runtime_error("Error Socket : FAILED create socket.");
     }
-
     this->serverNAME = "ft_irc.1337";
     this->serverVERSION = "0.1";
     int opt = 1;
-    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt , sizeof(opt));
-
+    setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     struct sockaddr_in addr = {};
-    addr.sin_family = AF_INET; // type of IP is IPv4 
+    addr.sin_family = AF_INET;         // type of IP is IPv4
     addr.sin_port = htons(this->port); // set port number we use htons function converts the unsigned short integer hostshort from host byte order to network byte order.
     addr.sin_addr.s_addr = INADDR_ANY; // Address to accept any incoming messages.
-    //inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
-    if (bind(server_fd, (sockaddr *) (&addr), sizeof(addr)) == FAILED )
+    // inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+    if (bind(server_fd, (sockaddr *)(&addr), sizeof(addr)) == FAILED)
     {
         close(server_fd);
         throw std::runtime_error("Error bind: FAILED bind socket server.");
     }
-    
     std::cout << "Socket server bound to port " << this->port << std::endl;
     if (listen(server_fd, SOMAXCONN) == FAILED) // SOMAXCONN. This tells the OS: "Give me the maximum possible queue size allowed on this specific machine
     {
         close(server_fd);
         throw std::runtime_error("Error listen: FAILED listing socket server.");
-    } 
-
+    }
     std::cout << "Server is listening on port " << this->port << std::endl;
+    return server_fd;
+}
+
+void Server::run(void)
+{
+    int server_fd = this->start_server();
     struct pollfd fd_info = {};
     fd_info.fd  = server_fd;
     fd_info.events = POLLIN;
@@ -313,9 +294,7 @@ void Server::start_server(void)
 
     while(!g_signal)
     {
-        
         poll_flag = poll(this->fds.data(), this->fds.size(), -1);
-
         if (poll_flag == FAILED)
         {
             if (errno == EINTR) // If poll was interrupted by a signal, we can choose to continue or break the loop
@@ -390,17 +369,26 @@ void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
     int fd = it_client->first;
     std::string nick = client.getNickname();
     std::string user = client.getUsername();
-    std::string host = "localhost";
+    std::string host = client.getHostname();
 
     std::string rpl1 = ":" + this->serverNAME + " 001 " + nick + " :Welcome to the ft_irc Network " + nick + "!" + user + "@" + host + "\r\n";
-    send(fd, rpl1.c_str(), rpl1.length(), 0);
-
+    if (send(fd, rpl1.c_str(), rpl1.length(), 0) == -1)
+    {
+        throw std::runtime_error("Error sending welcome message to client.");
+    }
     std::string rpl2 = ":" + this->serverNAME + " 002 " + nick + " :Your host is " + this->serverNAME + ", running version " + this->serverVERSION + "\r\n";
-    send(fd, rpl2.c_str(), rpl2.length(), 0);
-
+    if (send(fd, rpl2.c_str(), rpl2.length(), 0) == -1)
+    {
+        throw std::runtime_error("Error sending welcome message to client.");
+    } 
     std::string rpl3 = ":" + this->serverNAME + " 003 " + nick + " :This server was created Dec 21 2025\r\n";
-    send(fd, rpl3.c_str(), rpl3.length(), 0);
-
+    if (send(fd, rpl3.c_str(), rpl3.length(), 0) == -1)
+    {
+        throw std::runtime_error("Error sending welcome message to client.");
+    }
     std::string rpl4 = ":" + this->serverNAME + " 004 " + nick + " " + this->serverNAME + " " + this->serverVERSION + " io itkol\r\n";
-    send(fd, rpl4.c_str(), rpl4.length(), 0);
+    if (send(fd, rpl4.c_str(), rpl4.length(), 0) == -1)
+    {
+        throw std::runtime_error("Error sending welcome message to client.");
+    }
 }

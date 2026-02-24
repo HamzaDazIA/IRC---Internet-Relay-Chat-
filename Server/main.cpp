@@ -19,11 +19,13 @@ int main(int ac, char **av)
     Server server(static_cast<short> (l_port), av[2]);
     try
     {
-        server.start_server();
+        server.run();
     }
     catch(const std::exception& e)
     {
         std::cerr << e.what() << std::endl;
+        return 1;
     }
+    std::cout << "Server is shutting down gracefully." << std::endl;
     return 0;
 }
