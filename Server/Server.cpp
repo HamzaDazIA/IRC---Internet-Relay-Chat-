@@ -115,7 +115,6 @@ void Server::handelNewClient(int &server_fd)
 void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
 {
     std::vector<std::string> commandss = Help::split_command(commad);// Split the command into its components (e.g., command and parameters)
-    std::string cmd = "CAP";
     Nick nick;
     User user;
     Pass pass;
@@ -132,7 +131,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
             return ;
         else if (user.execute(commandss, it_client) == 0)
             return;
-            
+        
         else
         {
             std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), commandss[0]);
@@ -241,6 +240,7 @@ void Server::handelClient(struct pollfd &even_client)
             std::cout << "Send 433 to client " << even_client.fd << ERR_NICKNAMEINUSE(it->second.getNickname());
         if (err == 462)
             std::cout << "Send 462 to client " << even_client.fd << ERR_ALREADYREGISTERED(it->second.getNickname());
+        
     }
     catch(const std::exception& e)
     {

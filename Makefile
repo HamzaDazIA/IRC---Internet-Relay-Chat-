@@ -24,4 +24,4 @@ fclean: clean
 re: fclean all
 
 run : fclean all
-	./$(NAME) 8080 pas $(make clean)
+	./$(NAME) 8080 ps $(make clean)
