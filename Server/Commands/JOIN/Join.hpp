@@ -1,14 +1,19 @@
-#ifndef JOIN
-#define JOIN
+#ifndef JOIN_HPP
+#define JOIN_HPP
 
+#include <vector>
+#include <map>
+#include <string>
 #include "../Command.hpp"
+#include "../../../Client/Client.hpp"
 
 class Join : public Command
 {
-    public :
+    public:
         Join();
         ~Join();
-        int  execute(std::vector<std::string> commandss , std::map<int, Client>::iterator &it_client);    
+        int execute(std::vector<std::string> commands,
+                    std::map<int, Client>::iterator &it_client);
 };
 
-#endif;
+#endif

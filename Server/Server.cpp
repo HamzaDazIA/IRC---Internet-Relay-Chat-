@@ -1,7 +1,8 @@
 #include "Server.hpp"
+#include "Commands/PASS/Pass.hpp"
 #include "Commands/NICK/Nick.hpp"
 #include "Commands/USER/User.hpp"
-#include "Commands/PASS/Pass.hpp"
+#include "Commands/JOIN/Join.hpp"
 
 int g_signal = 0;
 
@@ -114,37 +115,45 @@ void Server::handelNewClient(int &server_fd)
 
 void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
 {
-    std::vector<std::string> commandss = Help::split_command(commad);// Split the command into its components (e.g., command and parameters)
-    Nick nick;
-    User user;
-    Pass pass;
-    
-    nick.setServer(this);
-    user.setServer(this);
-    pass.setServer(this);
-    
-    if (commandss.size() > 0)
+    try
     {
-        if (nick.execute(commandss, it_client) == 0)
-            return;
-        else if (pass.execute(commandss, it_client) == 0)
-            return ;
-        else if (user.execute(commandss, it_client) == 0)
-            return;
-        
-        else
-        {
-            std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), commandss[0]);
-            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
-            {
-                throw std::runtime_error("Error sending ERR_UNKNOWNCOMMAND to client.");
-            }
-            std::cout << "Send 421 to client " << it_client->first << ": " << commandss[0] << std::endl;
-            return ;
-        }
-    }  
-
+        std::vector<std::string> commandss = Help::split_command(commad);// Split the command into its components (e.g., command and parameters)
+        Nick nick;
+        User user;
+        Pass pass;
+        Join join;
     
+        nick.setServer(this);
+        user.setServer(this);
+        pass.setServer(this);
+        join.setServer(this);
+    
+        if (commandss.size() > 0)
+        {
+            if (nick.execute(commandss, it_client) == 0)
+                return;
+            else if (pass.execute(commandss, it_client) == 0)
+                return ;
+            else if (user.execute(commandss, it_client) == 0)
+                return;
+            else if (join.execute(commandss, it_client) == 0)
+                return ;
+            else
+            {
+                std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), commandss[0]);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                {
+                    throw std::runtime_error("Error sending ERR_UNKNOWNCOMMAND to client.");
+                }
+                std::cout << "Send 421 to client " << it_client->first << ": " << commandss[0] << std::endl;
+                return ;
+            }
+        }
+    }
+    catch (std::runtime_error &e)
+    {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
 }
 
 void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
