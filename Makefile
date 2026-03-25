@@ -7,7 +7,8 @@ SRC     = Server/main.cpp \
           Server/Commands/NICK/Nick.cpp \
           Server/Commands/USER/User.cpp \
           Server/Commands/Command.cpp \
-          Server/Commands/JOIN/Join.cpp
+          Server/Commands/JOIN/Join.cpp \
+           channel/channel.cpp
 
 HEADERS = Client/Client.hpp \
           Server/Server.hpp \

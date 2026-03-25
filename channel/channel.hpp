@@ -22,8 +22,8 @@ class Channel
         std::string getTopic();
         std::string getKey();
         int getUserLimit();
-        std::map<int, client*>& getMembers();
-        std::map<int, client*>& getOperators();
+        std::map<int, Client*>& getMembers();
+        std::map<int, Client*>& getOperators();
 
         void setName(std::string name);
         void setTopic(std::string topic);

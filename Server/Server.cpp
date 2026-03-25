@@ -402,3 +402,7 @@ void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
         throw std::runtime_error("Error sending welcome message to client.");
     }
 }
+
+std::map<std::string, Channel>& Server::getChannels(){
+    return this->channels;
+}
