@@ -44,5 +44,12 @@ int Join::execute(std::vector<std::string> commands, std::map<int, Client>::iter
         new_channel.setName(channel);
         channels[channel] = new_channel;
     }
+    if (channels[channel].isMember(&it_client->second))
+    {
+        std::string err = ERR_USERONCHANNEL(it_client->second.getNickname(), channel);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
     return 0;// ← my command, handled
 }
