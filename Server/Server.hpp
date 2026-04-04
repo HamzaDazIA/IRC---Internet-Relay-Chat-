@@ -22,7 +22,7 @@
 
 //=== ERROR CODES AND MESSAGES ===
 // Return value indicating failure for system calls
-#define FAILED -1  
+#define FAILED -1
 
 
 class Server
@@ -47,6 +47,7 @@ class Server
         int start_server(void);
         void removeNickMap(std::string nick);
         // set Containers
+        Client* getClientByNick(const std::string& nick);
         void check_nickname(std::string nickname, std::string old);
         void set_NickNames(std::string Nick, std::map<int, Client>::iterator &client);
         void fd_to_NonBlocking(int &fd);
@@ -59,6 +60,7 @@ class Server
 
         // Send welcome messages (001-004) to successfully registered client
             void wellcomeMSG(std::map<int, Client>::iterator &it_client);
+            std::map<std::string, Channel>& singleChannel(const std::string& channelName);
             //channel
             std::map<std::string, Channel>& getChannels();
 };

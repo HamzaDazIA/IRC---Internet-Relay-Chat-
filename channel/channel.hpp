@@ -4,7 +4,7 @@
 #include <string>
 #include <map>
 #include "../Client/Client.hpp"
-
+#include <vector>
 class Channel
 {
     private:
@@ -12,23 +12,35 @@ class Channel
         std::string topic;
         std::string key;
         int userLimit;
+        bool hasLimit;
+        bool inviteOnly;
+        bool hasKey;
+        std::map<std::string, Client*> nick; // Map of channel name to Channel object
         std::map<int, Client*> members;
         std::map<int, Client*> operators;
     public:
         Channel();
         ~Channel();
-
+        Channel(const std::string& name);
+        bool isKeyProtected() const;
         std::string getName();
+        void setInviteOnly(bool status);
+        bool isInviteOnly() const;
+        void removeKey();
         std::string getTopic();
+
         std::string getKey();
         int getUserLimit();
         std::map<int, Client*>& getMembers();
         std::map<int, Client*>& getOperators();
+        std::map<std::string, Client*>& getNick();
 
         void setName(std::string name);
         void setTopic(std::string topic);
         void setKey(std::string key);
         void setUserLimit(int limit);
+        void removeLimit();
+        void broadcast(std::string message);
 
         // members methods
         void addMember(Client* client);
@@ -37,6 +49,7 @@ class Channel
 
         // operators methods
         void addOperator(Client* client);
+        void addOperatornick(Client* client);
         void removeOperator(Client* client);
         bool isOperator(Client* client);
 };
