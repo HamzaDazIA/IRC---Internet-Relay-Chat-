@@ -45,6 +45,10 @@ std::map<int, Client*>& Channel::getOperators(){
     return this->operators;
 }
 // members methods
+void Channel::addMember(Client* client)
+{
+    this->members[client->getFd()] = client;
+}
 
 void Channel::removeMember(Client* client){
     if (members.find(client->getFd()) != members.end())

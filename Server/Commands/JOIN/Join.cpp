@@ -12,10 +12,19 @@ Join::~Join() {}
 int Join::execute(std::vector<std::string> commands, std::map<int, Client>::iterator &it_client)
 {
     std::cout << "JOIN execute called with: " << commands[0] << std::endl;
+    std::string channel = commands[1];
 // not my command
     if (commands[0] != this->upper && commands[0] != this->lower)
         return 1;
     std::cout << "JOIN command recognized!" << std::endl;
+//already here
+    if (channels[channel].isMember(&it_client->second))
+    {
+        std::string err = ERR_USERONCHANNEL(it_client->second.getNickname(), channel);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
 // not enough parameters
     if (commands.size() < 2)
     {
@@ -27,7 +36,6 @@ int Join::execute(std::vector<std::string> commands, std::map<int, Client>::iter
         return 0;
     }
 // channel name invalid
-    std::string channel = commands[1];
     if (channel[0] != '#' && channel[0] != '&')
     {
         std::string err = ":server 476 " 
