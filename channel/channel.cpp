@@ -12,11 +12,22 @@ void Channel::setInviteOnly(bool status)
 {
     this->inviteOnly = status;
 }
-
+// std::string Channel::getKey() const
+// {
+//     return key;
+// }
 bool Channel::isInviteOnly() const
 {
-    return this->inviteOnly;
+    return inviteOnly;
 }
+// bool Channel::isKeyProtected() const
+// {
+//     return hasKey;
+// }
+// bool Channel::isInviteOnly() const
+// {
+//     return this->inviteOnly;
+// }
 std::string Channel::getName()
 {
     return this->name;
@@ -39,11 +50,29 @@ std::string Channel::getKey(){
 int Channel::getUserLimit(){
     return this->userLimit;
 }
+bool Channel::isInvited(Client* client)
+{
+    if (!client)
+        return false;
 
+    return invited.find(client->getFd()) != invited.end();
+}
 void Channel::setName(std::string name){
     this-> name = name;
 }
+void Channel::addInvite(Client* client)
+{
+    if (!client)
+        return;
+    invited[client->getFd()] = client;
+}
 
+void Channel::removeInvite(Client* client)
+{
+    if (!client)
+        return;
+    invited.erase(client->getFd());
+}
 void Channel::setTopic(std::string topic){
     this-> topic = topic;
 }
@@ -65,7 +94,14 @@ void Channel::setUserLimit(int limit){
     this-> userLimit = limit;
     this->hasLimit = true;
 }
-
+// void Channel::removeMember(Client* client)
+// {
+//     members.erase(client->getFd());
+// }
+void Channel::addMember(Client* client)
+{
+    members[client->getFd()] = client;
+}
 std::map<int, Client*>& Channel::getMembers(){
     return this->members;
 }
@@ -93,10 +129,12 @@ bool Channel::isMember(Client* client)
 {
     std::map<int, Client*>::iterator it = members.begin();
 
-    std::cout << "it->second->getNickname(): " << it->second->getNickname() << std::endl;
-    std::cout << "client->getNickname(): " << client->getNickname() << std::endl;
+    // std::cout << "it->second->getNickname(): " << it->second->getNickname() << std::endl;
+    // std::cout << "client->getNickname(): " << client->getNickname() << std::endl;
     while (it != members.end())
     {
+                std::cout << "it nick: " << it->second->getNickname() << std::endl;
+        std::cout << "client nick: " << client->getNickname() << std::endl;
         if (it->second->getNickname() == client->getNickname())
             return true;
         ++it;

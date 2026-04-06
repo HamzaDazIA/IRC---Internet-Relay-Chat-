@@ -193,6 +193,36 @@ void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
         it_client->second.erase_buffer(0 , pos + 1 );
         if (!commad.empty())
         {
+            // std::map<std::string, Channel>& channels = this->getChannels();
+
+// std::cout << "====== ALL CHANNEL CLIENTS ======" << std::endl;
+
+// for (std::map<std::string, Channel>::iterator ch = channels.begin();
+//      ch != channels.end(); ++ch)
+// {
+//     std::cout << "Channel: " << ch->first << std::endl;
+
+//     std::map<int, Client*>& members = ch->second.getMembers();
+
+//     for (std::map<int, Client*>::iterator m = members.begin();
+//          m != members.end(); ++m)
+//     {
+//         if (m->second) // 🔒 avoid segfault
+//         {
+//             std::cout << " - FD: " << m->first
+//                       << " | Nick: " << m->second->getNickname()
+//                       << std::endl;
+//         }
+//         else
+//         {
+//             std::cout << " - NULL client pointer ⚠️" << std::endl;
+//         }
+//     }
+
+//     std::cout << "---------------------------" << std::endl;
+// }
+
+// std::cout << "=================================" << std::endl;
             this->handelCommand(it_client, commad); // send command after split him to proccesing
         }
         temp = it_client->second.getBuffer();

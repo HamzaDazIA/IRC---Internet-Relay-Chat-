@@ -18,15 +18,17 @@ class Channel
         std::map<std::string, Client*> nick; // Map of channel name to Channel object
         std::map<int, Client*> members;
         std::map<int, Client*> operators;
+        std::map<int, Client*> invited;
     public:
         Channel();
         ~Channel();
         Channel(const std::string& name);
-        bool isKeyProtected() const;
+        // bool isKeyProtected() const;
         std::string getName();
         void setInviteOnly(bool status);
         bool isInviteOnly() const;
         void removeKey();
+        bool isKeyProtected() const;
         std::string getTopic();
 
         std::string getKey();
@@ -35,12 +37,16 @@ class Channel
         std::map<int, Client*>& getOperators();
         std::map<std::string, Client*>& getNick();
 
-        void setName(std::string name);
+        // void setName(std::string name);
         void setTopic(std::string topic);
         void setKey(std::string key);
         void setUserLimit(int limit);
         void removeLimit();
         void broadcast(std::string message);
+        bool isInvited(Client* client);
+        void setName(std::string name);
+        void addInvite(Client* client);
+        void removeInvite(Client* client);
 
         // members methods
         void addMember(Client* client);

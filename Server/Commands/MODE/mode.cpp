@@ -26,7 +26,6 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
 				send(it_client->first, err.c_str(), err.length(), 0);
 				return 0;
 			}
-
 			if (command[1][0] == '#') // مشي command[1] == "#"
 			{
 				// handle channel mode
@@ -215,7 +214,7 @@ for (size_t i = 0; i < command[2].size(); i++)
         }
         if (!channel.isMember(target))
         {
-            std::string err = ERR_NOSUCHNICK(
+            std::string err = ERROR_USERNOTINCHANNEL(
                 it_client->second.getNickname(),
                 target->getNickname());
 
