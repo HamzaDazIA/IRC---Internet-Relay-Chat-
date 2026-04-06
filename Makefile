@@ -17,10 +17,10 @@ HEADERS = Client/Client.hpp \
           Server/Commands/PASS/Pass.hpp \
           Server/Commands/NICK/Nick.hpp \
           Server/Commands/USER/User.hpp \
-          Server/Commands/JOIN/Join.hpp
+          Server/Commands/JOIN/Join.hpp \
 
 OBJ      = $(SRC:.cpp=.o)
-CXX      = g++-9
+CXX      = g++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 RM       = rm -f
 
