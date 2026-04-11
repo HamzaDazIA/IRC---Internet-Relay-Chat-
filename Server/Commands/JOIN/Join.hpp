@@ -16,6 +16,7 @@ class Join : public Command
                     std::map<int, Client>::iterator &it_client);
     private:
         std::vector<std::string>spliter(std::string input);
+        void broadcastToChannel(std::map<int, Client*>& members, std::string message);
 };
 
 #endif
