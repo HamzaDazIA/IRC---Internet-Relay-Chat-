@@ -46,4 +46,6 @@
 // 475 ERR_BADCHANNELKEY - wrong channel key
 #define ERR_BADCHANNELKEY(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :Cannot join channel (+k)" + ENDL)
 
+// 482 ERR_CHANOPRIVSNEEDED - You're not channel operator
+#define ERR_CHANOPRIVSNEEDED(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :You're not channel operator" + ENDL)
 #endif
