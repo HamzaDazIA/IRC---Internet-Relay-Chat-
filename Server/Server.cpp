@@ -4,6 +4,7 @@
 #include "Commands/USER/User.hpp"
 #include "Commands/JOIN/Join.hpp"
 #include "Commands/MODE/mode.hpp"
+#include "Commands/INVITE/invite.hpp"
 
 int g_signal = 0;
 
@@ -135,12 +136,14 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         Pass pass;
         Join join;
         Mode mode;
+        Invite invite;
 
         nick.setServer(this);
         user.setServer(this);
         pass.setServer(this);
         join.setServer(this);
         mode.setServer(this);
+        invite.setServer(this);
 
         if (commandss.size() > 0)
         {
@@ -153,6 +156,8 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
             else if (join.execute(commandss, it_client) == 0)
                 return ;
             else if (mode.execute(commandss, it_client) == 0)
+                return ;
+            else if (invite.execute(commandss, it_client) == 0)
                 return ;
             else
             {

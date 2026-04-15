@@ -83,14 +83,22 @@ int Join::execute(std::vector<std::string> commands, std::map<int, Client>::iter
         send(it_client->second.getFd(), err.c_str(), err.size(), 0);
         return 0;
     }
-// 1️⃣ check already member
-    if (ch.isMember(&it_client->second))
-    {
-        std::string err = ERR_USERONCHANNEL(
-            it_client->second.getNickname(), channel);
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
-        return 0;
-    }
+    Channel& channe = channels[channel];
+        if (channe.isInviteOnly() && !channe.isInvited(&it_client->second))
+        {
+            std::string err = ERR_INVITEONLYCHAN(
+                it_client->second.getNickname(), channel);
+            send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+            return 0;
+        }
+    // 1️⃣ check already member
+        if (ch.isMember(&it_client->second))
+        {
+            std::string err = ERR_USERONCHANNEL(
+                it_client->second.getNickname(), channel);
+            send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+            return 0;
+        }
 
     // 2️⃣ إلا أول واحد → operator
     if (ch.getMembers().empty())

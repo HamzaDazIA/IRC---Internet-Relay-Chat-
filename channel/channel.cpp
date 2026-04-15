@@ -66,7 +66,10 @@ void Channel::addInvite(Client* client)
         return;
     invited[client->getFd()] = client;
 }
-
+std::map<int, Client*>& Channel::getInvited()
+{
+    return this->invited;
+}
 void Channel::removeInvite(Client* client)
 {
     if (!client)
@@ -89,7 +92,9 @@ void Channel::setKey(std::string key){
     this-> key = key;
     this->hasKey = true;
 }
-
+void Channel::addUser(Client& client) {
+    users.push_back(&client); // or your container logic
+}
 void Channel::setUserLimit(int limit){
     this-> userLimit = limit;
     this->hasLimit = true;

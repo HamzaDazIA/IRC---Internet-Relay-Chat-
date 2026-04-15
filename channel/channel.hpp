@@ -19,6 +19,7 @@ class Channel
         std::map<int, Client*> members;
         std::map<int, Client*> operators;
         std::map<int, Client*> invited;
+        std::vector<Client*> users;
     public:
         Channel();
         ~Channel();
@@ -32,10 +33,12 @@ class Channel
         std::string getTopic();
 
         std::string getKey();
+        void addUser(Client& client);
         int getUserLimit();
         std::map<int, Client*>& getMembers();
         std::map<int, Client*>& getOperators();
         std::map<std::string, Client*>& getNick();
+        std::map<int, Client*>& getInvited()
 
         // void setName(std::string name);
         void setTopic(std::string topic);

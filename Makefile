@@ -10,6 +10,7 @@ SRC     = Server/main.cpp \
           Server/Commands/JOIN/Join.cpp \
            channel/channel.cpp \
            Server/Commands/MODE/mode.cpp \
+           Server/Commands/INVITE/invite.cpp
 
 HEADERS = Client/Client.hpp \
           Server/Server.hpp \
@@ -19,7 +20,8 @@ HEADERS = Client/Client.hpp \
           Server/Commands/NICK/Nick.hpp \
           Server/Commands/USER/User.hpp \
           Server/Commands/JOIN/Join.hpp \
-          Server/Commands/MODE/mode.hpp
+          Server/Commands/MODE/mode.hpp \
+          Server/Commands/INVITE/invite.hpp
 
 OBJ      = $(SRC:.cpp=.o)
 CXX      = c++

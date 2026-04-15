@@ -63,6 +63,7 @@ class Server
             std::map<std::string, Channel>& singleChannel(const std::string& channelName);
             //channel
             std::map<std::string, Channel>& getChannels();
+            
 };
 
 #endif
