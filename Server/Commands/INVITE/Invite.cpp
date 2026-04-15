@@ -2,12 +2,7 @@
 
 Invite::Invite() {}
 Invite::~Invite() {}
-std::string normalizeChannel(const std::string &name)
-{
-    std::string lower = name;
-    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
-    return lower;
-}
+
 
 // When storing and looking up channels:
 
