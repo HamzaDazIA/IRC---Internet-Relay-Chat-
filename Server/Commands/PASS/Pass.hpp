@@ -10,6 +10,5 @@ class Pass : public Command
         ~Pass();
         int  execute(std::vector<std::string> commands , std::map<int, Client>::iterator &it_client);
         void checkPASS(std::string pass, std::map<int, Client>::iterator &client);
-
 };
 #endif

@@ -1,0 +1,115 @@
+#include "Join.hpp"
+#include "../../Server.hpp"
+#include "../../../channel/channel.hpp"
+
+Join::Join() : Command()
+{
+    this->upper = "JOIN";
+    this->lower = "join";
+}
+
+Join::~Join() {}
+
+int Join::execute(std::vector<std::string> commands,
+                std::map<int, Client>::iterator &it_client)
+{
+    // Step 1: not my command
+    if (commands[0] != this->upper && commands[0] != this->lower)
+        return 1;
+
+    // Step 2: not enough parameters
+    if (commands.size() < 2)
+    {
+        std::string err = ":server 461 "
+                        + it_client->second.getNickname()
+                        + " JOIN :Not enough parameters\r\n";
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
+
+    // Step 3: check channel name valid
+    std::vector<std::string>channel_to_join = spliter(commands[1]);
+    for (size_t i = 0; i < channel_to_join.size(); i++)
+    {
+        std::string channel = channel_to_join[i];
+        if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
+        {
+            std::string err = ":server 476 "
+                            + it_client->second.getNickname()
+                            + " :Bad Channel Mask\r\n";
+            if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+                throw std::runtime_error("send() failed");
+            continue;
+        }
+
+        // Step 4: find or create channel
+        std::map<std::string, Channel>& channels = this->server->getChannels();
+        if (channels.find(channel) == channels.end())
+        {
+            Channel new_channel;
+            new_channel.setName(channel);
+            channels[channel] = new_channel;
+        }
+
+        // Step 5: check if already member
+        if (channels[channel].isMember(&it_client->second))
+        {
+            std::string err = ERR_USERONCHANNEL(it_client->second.getNickname(), channel);
+            if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+                throw std::runtime_error("send() failed");
+            continue;
+        }
+
+        // Step 6: add client to channel
+        channels[channel].addMember(&it_client->second);
+        //step 8: broadcast JOIN to all members
+        std::string joinMsg = ":" + it_client->second.getNickname()
+                    + "!" + it_client->second.getUsername()
+                    + "@" + it_client->second.getHostname()
+                    + " JOIN " + channel + "\r\n";
+        broadcastToChannel(channels[channel].getMembers(), joinMsg);
+    // Step 7: make first client operator
+        if (channels[channel].getMembers().size() == 1)
+        {
+            if (channels[channel].getOperators().size() == 1)
+                continue;
+            else
+            {
+                channels[channel].addOperator(&it_client->second);
+                channels[channel].removeMember(&it_client->second);
+            }
+
+        }
+    }
+    return 0;
+}
+
+std::vector<std::string> Join::spliter(std::string input) {
+    std::vector<std::string> result;
+
+    size_t start = 0;
+    size_t pos;
+
+    while ((pos = input.find(',', start)) != std::string::npos) {
+        result.push_back(input.substr(start, pos - start));
+        start = pos + 1;
+    }
+
+    // add last part
+    result.push_back(input.substr(start));
+
+    return result;
+}
+void Join::broadcastToChannel(std::map<int, Client*>& members, std::string message)
+{
+    std::map<int, Client*>::iterator it;
+    for (it = members.begin(); it != members.end(); it++)
+    {
+        if (send(it->second->getFd(),
+                message.c_str(),
+                message.size(),
+                0) == -1)
+            throw std::runtime_error("send() failed");
+    }
+}

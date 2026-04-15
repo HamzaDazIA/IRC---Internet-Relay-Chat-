@@ -1,6 +1,6 @@
 #ifndef Server_HPP
 #define Server_HPP
-
+#include  "../channel/channel.hpp"
 #include <sys/socket.h>
 #include <iostream>
 #include <fcntl.h>
@@ -35,6 +35,7 @@ class Server
         std::string serverNAME;
         std::string serverVERSION;
         std::map<std::string, Client *> nick_names;
+        std::map<std::string, Channel> channels;
 
     public:
         Server();
@@ -58,6 +59,8 @@ class Server
 
         // Send welcome messages (001-004) to successfully registered client
             void wellcomeMSG(std::map<int, Client>::iterator &it_client);
+            //channel
+            std::map<std::string, Channel>& getChannels();
 };
 
 #endif

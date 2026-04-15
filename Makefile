@@ -1,13 +1,35 @@
+NAME    = DEmoserver
+SRC     = Server/main.cpp \
+          Client/Client.cpp \
+          Server/Server.cpp \
+          helper_functions/help.cpp \
+          Server/Commands/PASS/Pass.cpp \
+          Server/Commands/NICK/Nick.cpp \
+          Server/Commands/USER/User.cpp \
+          Server/Commands/Command.cpp \
+          Server/Commands/JOIN/Join.cpp \
+          channel/channel.cpp \
+		  Server/Commands/KICK/Kick.cpp
 
+HEADERS = Client/Client.hpp \
+          Server/Server.hpp \
+          helper_functions/help.hpp \
+          Server/Commands/Command.hpp \
+          Server/Commands/PASS/Pass.hpp \
+          Server/Commands/NICK/Nick.hpp \
+          Server/Commands/USER/User.hpp \
+          Server/Commands/JOIN/Join.hpp \
+		  Server/Commands/KICK/Kick.hpp \
 
-SRC =  Server/main.cpp Client/Client.cpp Server/Server.cpp helper_functions/help.cpp Server/Commands/PASS/Pass.cpp Server/Commands/NICK/Nick.cpp Server/Commands/USER/User.cpp Server/Commands/Command.cpp 
-NAME = DEmoserver
-OBJ = $(SRC:.cpp=.o)
-CXX = c++
+OBJ      = $(SRC:.cpp=.o)
+CXX      = g++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
-RM = rm -f
+RM       = rm -f
 
-%.o: %.cpp 
+.PHONY: all clean fclean re run
+
+# ← recompile if any .hpp changes
+%.o: %.cpp $(HEADERS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 all: $(NAME)
@@ -23,5 +45,5 @@ fclean: clean
 
 re: fclean all
 
-run : fclean all
-	./$(NAME) 8080 pas $(make clean)
+run: fclean all
+	./$(NAME) 8080 ps

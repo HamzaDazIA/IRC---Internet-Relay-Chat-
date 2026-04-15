@@ -26,4 +26,26 @@
 // 451 ERR_NOTREGISTERED - Returned when client tries to execute a command that requires registration before completing registration
 #define ERR_NOTREGISTERED(nick, command) (":ft_irc.1337 451 " + nick + " " + command + " :You have not registered." + ENDL)
 
+// 443 ERR_USERONCHANNEL - client already in channel
+#define ERR_USERONCHANNEL(nick, channel) (":ft_irc.1337 443 " + (nick) + " " + (channel) + " :is already on channel" + ENDL)
+
+// 403 ERR_NOSUCHCHANNEL - channel doesn't exist
+#define ERR_NOSUCHCHANNEL(nick, channel) (":ft_irc.1337 403 " + (nick) + " " + (channel) + " :No such channel" + ENDL)
+
+// 476 ERR_BADCHANMASK - invalid channel name
+#define ERR_BADCHANMASK(nick, channel) (":ft_irc.1337 476 " + (nick) + " " + (channel) + " :Bad Channel Mask" + ENDL)
+
+// 461 ERR_NEEDMOREPARAMS already exists ✅
+
+// 471 ERR_CHANNELISFULL - channel is full
+#define ERR_CHANNELISFULL(nick, channel) (":ft_irc.1337 471 " + (nick) + " " + (channel) + " :Cannot join channel (+l)" + ENDL)
+
+// 473 ERR_INVITEONLYCHAN - invite only channel
+#define ERR_INVITEONLYCHAN(nick, channel) (":ft_irc.1337 473 " + (nick) + " " + (channel) + " :Cannot join channel (+i)" + ENDL)
+
+// 475 ERR_BADCHANNELKEY - wrong channel key
+#define ERR_BADCHANNELKEY(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :Cannot join channel (+k)" + ENDL)
+
+// 482 ERR_CHANOPRIVSNEEDED - You're not channel operator
+#define ERR_CHANOPRIVSNEEDED(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :You're not channel operator" + ENDL)
 #endif
