@@ -10,8 +10,11 @@ SRC     = Server/main.cpp \
             Server/Commands/JOIN/Join.cpp \
             channel/channel.cpp\
             Server/Commands/PRIVMSG/PrivMsg.cpp\
-             Server/Commands/KICK/Kick.cpp
-        
+             Server/Commands/KICK/Kick.cpp\
+            Server/Commands/MODE/Mode.cpp\
+            Server/Commands/INVITE/Invite.cpp\
+
+
 HEADERS = Client/Client.hpp \
             Server/Server.hpp \
             helper_functions/help.hpp \
@@ -24,6 +27,8 @@ HEADERS = Client/Client.hpp \
              Server/Commands/KICK/Kick.hpp\
             channel/channel.hpp\
             Server/errorServer.hpp\
+                        Server/Commands/MODE/Mode.hpp\
+            Server/Commands/INVITE/Invite.hpp\
 
 OBJ      = $(SRC:.cpp=.o)
 CXX      = c++

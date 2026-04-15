@@ -50,7 +50,8 @@ class Server
         void check_nickname(std::string nickname, std::string old);
         void set_NickNames(std::string Nick, std::map<int, Client>::iterator &client);
         void fd_to_NonBlocking(int &fd);
-
+        Client* getClientByNick(const std::string& nick);
+        
         //handel clients
             void handelNewClient(int &server_fd);
             void handelClient(struct pollfd &even_client);

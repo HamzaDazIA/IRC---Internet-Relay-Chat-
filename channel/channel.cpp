@@ -1,15 +1,44 @@
 #include "channel.hpp"
 #include <sys/socket.h>
 
-Channel::Channel(){}
+Channel::Channel() : inviteOnly(false) {}
 
 Channel::~Channel(){}
-
+Channel::Channel(const std::string& name)
+{
+    this->name = name;
+}
+void Channel::setInviteOnly(bool status)
+{
+    this->inviteOnly = status;
+}
+// std::string Channel::getKey() const
+// {
+//     return key;
+// }
+bool Channel::isInviteOnly() const
+{
+    return inviteOnly;
+}
+// bool Channel::isKeyProtected() const
+// {
+//     return hasKey;
+// }
+// bool Channel::isInviteOnly() const
+// {
+//     return this->inviteOnly;
+// }
 std::string Channel::getName()
 {
     return this->name;
 }
-
+void Channel::broadcast(std::string message)
+{
+    for (std::map<int, Client*>::iterator it = members.begin(); it != members.end(); ++it)
+    {
+        send(it->first, message.c_str(), message.length(), 0);
+    }
+}
 std::string Channel::getTopic(){
     return this->topic;
 }
@@ -21,23 +50,63 @@ std::string Channel::getKey(){
 int Channel::getUserLimit(){
     return this->userLimit;
 }
+bool Channel::isInvited(Client* client)
+{
+    if (!client)
+        return false;
 
+    return invited.find(client->getFd()) != invited.end();
+}
 void Channel::setName(std::string name){
     this-> name = name;
 }
-
+void Channel::addInvite(Client* client)
+{
+    if (!client)
+        return;
+    invited[client->getFd()] = client;
+}
+std::map<int, Client*>& Channel::getInvited()
+{
+    return this->invited;
+}
+void Channel::removeInvite(Client* client)
+{
+    if (!client)
+        return;
+    invited.erase(client->getFd());
+}
 void Channel::setTopic(std::string topic){
     this-> topic = topic;
 }
-
+bool Channel::isKeyProtected() const
+{
+    return hasKey;
+}
+void Channel::removeKey()
+{
+    this->key.clear();
+    this->hasKey = false;
+}
 void Channel::setKey(std::string key){
     this-> key = key;
+    this->hasKey = true;
 }
-
+void Channel::addUser(Client& client) {
+    users.push_back(&client); // or your container logic
+}
 void Channel::setUserLimit(int limit){
     this-> userLimit = limit;
+    this->hasLimit = true;
 }
-
+// void Channel::removeMember(Client* client)
+// {
+//     members.erase(client->getFd());
+// }
+void Channel::addMember(Client* client)
+{
+    members[client->getFd()] = client;
+}
 std::map<int, Client*>& Channel::getMembers(){
     return this->members;
 }
@@ -46,9 +115,8 @@ std::map<int, Client*>& Channel::getOperators(){
     return this->operators;
 }
 // members methods
-void Channel::addMember(Client* client)
-{
-    this->members[client->getFd()] = client;
+std::map<std::string, Client*>& Channel::getNick(){
+    return this->nick;
 }
 
 void Channel::removeMember(Client* client){
@@ -57,11 +125,29 @@ void Channel::removeMember(Client* client){
         this->members.erase(client->getFd());
     }
 }
+void Channel::removeLimit()
+{
+    this->userLimit = 0;
+    this->hasLimit = false;
+}
+bool Channel::isMember(Client* client)
+{
+    std::map<int, Client*>::iterator it = members.begin();
 
-bool Channel::isMember(Client* client){
-    if (members.find(client->getFd()) != members.end())
-        return true;
+    // std::cout << "it->second->getNickname(): " << it->second->getNickname() << std::endl;
+    // std::cout << "client->getNickname(): " << client->getNickname() << std::endl;
+    while (it != members.end())
+    {
+                std::cout << "it nick: " << it->second->getNickname() << std::endl;
+        std::cout << "client nick: " << client->getNickname() << std::endl;
+        if (it->second->getNickname() == client->getNickname())
+            return true;
+        ++it;
+    }
     return false;
+}
+void Channel::addOperatornick(Client* client){
+    this->nick[client->getNickname()] = client;
 }
 // operators methods
 void Channel::addOperator(Client* client){

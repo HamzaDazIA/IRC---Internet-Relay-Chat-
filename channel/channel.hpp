@@ -4,45 +4,68 @@
 #include <string>
 #include <map>
 #include "../Client/Client.hpp"
-
+#include <vector>
 class Channel
 {
-    private:
-        std::string name;
-        std::string topic;
-        std::string key;
-        int userLimit;
-        std::map<int, Client*> members;
-        std::map<int, Client*> operators;
-    public:
-        Channel();
-        ~Channel();
+private:
+    std::string name;
+    std::string topic;
+    std::string key;
+    int userLimit;
+    bool hasLimit;
+    bool inviteOnly;
+    bool hasKey;
+    std::map<std::string, Client *> nick; // Map of channel name to Channel object
+    std::map<int, Client *> members;
+    std::map<int, Client *> operators;
+    std::map<int, Client *> invited;
+    std::vector<Client *> users;
 
-        std::string getName();
-        std::string getTopic();
-        std::string getKey();
-        int getUserLimit();
-        std::map<int, Client*>& getMembers();
-        std::map<int, Client*>& getOperators();
+public:
+    Channel();
+    ~Channel();
+    Channel(const std::string &name);
+    // bool isKeyProtected() const;
+    std::string getName();
+    void setInviteOnly(bool status);
+    bool isInviteOnly() const;
+    void removeKey();
+    bool isKeyProtected() const;
+    std::string getTopic();
 
-        void setName(std::string name);
-        void setTopic(std::string topic);
-        void setKey(std::string key);
-        void setUserLimit(int limit);
+    std::string getKey();
+    void addUser(Client &client);
+    int getUserLimit();
+    std::map<int, Client *> &getMembers();
+    std::map<int, Client *> &getOperators();
+    std::map<std::string, Client *> &getNick();
+    std::map<int, Client *> &getInvited();
 
-        // members methods
-        void addMember(Client* client);
-        void removeMember(Client* client);
-        bool isMember(Client* client);
-        bool isMemberByFD(int fd);
+    // void setName(std::string name);
+    void setTopic(std::string topic);
+    void setKey(std::string key);
+    void setUserLimit(int limit);
+    void removeLimit();
+    void broadcast(std::string message);
+    bool isInvited(Client *client);
+    void setName(std::string name);
+    void addInvite(Client *client);
+    void removeInvite(Client *client);
 
-        // operators methods
-        void addOperator(Client* client);
-        void removeOperator(Client* client);
-        bool isOperator(Client* client);
+    // members methods
+    void addMember(Client *client);
+    void removeMember(Client *client);
+    bool isMember(Client *client);
 
+    // operators methods
+    void addOperator(Client *client);
+    void addOperatornick(Client *client);
+    void removeOperator(Client *client);
+    bool isOperator(Client *client);
+    
         //brodcat methods
-        void broadcastToChannel(std::string message , int fd);
+    void broadcastToChannel(std::string message , int fd);
+    bool isMemberByFD(int fd);
 };
 
 #endif

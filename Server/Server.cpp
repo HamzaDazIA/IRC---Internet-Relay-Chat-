@@ -6,6 +6,8 @@
 #include "Commands/JOIN/Join.hpp"
 #include "Commands/PRIVMSG/PrivMsg.hpp"
 #include "Commands/KICK/Kick.hpp"
+#include "Commands/MODE/Mode.hpp"
+#include "Commands/INVITE/Invite.hpp"
 
 int g_signal = 0;
 
@@ -30,6 +32,20 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
     }
     return it;
 }
+
+Client* Server::getClientByNick(const std::string& nick)
+{
+    std::map<int, Client>::iterator it = this->clients.begin();
+
+    while (it != this->clients.end())
+    {
+        if (it->second.getNickname() == nick)
+            return &(it->second);
+        ++it;
+    }
+    return NULL;
+}
+
 
 std::map<std::string, Client *>::iterator Server::findClient(std::string nick_recaiver, int fd, const std::string nick_sender) 
 {
@@ -161,6 +177,8 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         Join join;
         Privmsg privmsg;
         Kick kick;
+        Mode mode;
+        Invite invite;
 
         nick.setServer(this);
         user.setServer(this);
@@ -168,6 +186,8 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         join.setServer(this);
         privmsg.setServer(this);
         kick.setServer(this);
+        mode.setServer(this);
+        invite.setServer(this);
 
         if (commandss.size() > 0)
         {
@@ -182,6 +202,10 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
             else if (privmsg.execute(commandss, it_client) == 0)
                 return;
             else if (kick.execute(commandss, it_client) == 0)
+                return;
+            else if (mode.execute(commandss, it_client) == 0)
+                return;
+            else if (invite.execute(commandss, it_client) == 0)
                 return;
             else
             {
