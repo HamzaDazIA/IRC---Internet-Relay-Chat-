@@ -1,4 +1,0 @@
-:ft_irc.1337 001 User1 :Welcome to the ft_irc Network User1!u1@localhost
-:ft_irc.1337 002 User1 :Your host is ft_irc.1337, running version 0.1
-:ft_irc.1337 003 User1 :This server was created Dec 21 2025
-:ft_irc.1337 004 User1 ft_irc.1337 0.1 io itkol
