@@ -14,6 +14,7 @@ void Pass::checkPASS(std::string pass, std::map<int, Client>::iterator &client)
     std::string pass_server = this->server->get_password();
     if (pass == pass_server)
     {
+        std::cout << "Client " << client->first << " provided correct password." << std::endl;
         client->second.setAuthenticated(true);
         return;
     }

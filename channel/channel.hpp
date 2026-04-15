@@ -34,11 +34,15 @@ class Channel
         void addMember(Client* client);
         void removeMember(Client* client);
         bool isMember(Client* client);
+        bool isMemberByFD(int fd);
 
         // operators methods
         void addOperator(Client* client);
         void removeOperator(Client* client);
         bool isOperator(Client* client);
+
+        //brodcat methods
+        void broadcastToChannel(std::string message , int fd);
 };
 
 #endif

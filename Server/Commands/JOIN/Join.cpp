@@ -92,6 +92,7 @@ std::vector<std::string> Join::spliter(std::string input) {
 
     return result;
 }
+
 void Join::broadcastToChannel(std::map<int, Client*>& members, std::string message)
 {
     std::map<int, Client*>::iterator it;
@@ -102,5 +103,6 @@ void Join::broadcastToChannel(std::map<int, Client*>& members, std::string messa
                 message.size(),
                 0) == -1)
             throw std::runtime_error("send() failed");
+        
     }
 }

@@ -1,4 +1,5 @@
 #include "channel.hpp"
+#include <sys/socket.h>
 
 Channel::Channel(){}
 
@@ -78,4 +79,28 @@ bool Channel::isOperator(Client* client){
     if (operators.find(client->getFd()) != operators.end())
         return true;
     return false;
+}
+
+void Channel::broadcastToChannel(std::string message , int fd)
+{
+    std::map<int, Client *>::iterator sender = this->members.find(fd);
+    for (std::map<int, Client *>::iterator it = this->members.begin(); it != this->members.end(); it++)
+    {
+        if (it->second->getFd() == fd)
+            continue;
+        std::string msg = sender->second->getNickname() + "!" 
+            + sender->second->getUsername() + "@" 
+                + sender->second->getHostname() + " PRIVMSG " 
+                    + this->getName() + message + "\r\n";
+
+        if (send(it->second->getFd(), msg.c_str(), msg.size(), 0) < 0)
+            throw std::runtime_error("send() failed");
+    }
+}
+
+bool Channel::isMemberByFD(int fd)
+{
+    if (this->members.find(fd) == this->members.end())
+        return false;
+    return true;
 }

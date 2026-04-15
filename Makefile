@@ -1,26 +1,32 @@
 NAME    = DEmoserver
 SRC     = Server/main.cpp \
-          Client/Client.cpp \
-          Server/Server.cpp \
-          helper_functions/help.cpp \
-          Server/Commands/PASS/Pass.cpp \
-          Server/Commands/NICK/Nick.cpp \
-          Server/Commands/USER/User.cpp \
-          Server/Commands/Command.cpp \
-          Server/Commands/JOIN/Join.cpp \
-           channel/channel.cpp
-
+            Client/Client.cpp \
+            Server/Server.cpp \
+            helper_functions/help.cpp \
+            Server/Commands/PASS/Pass.cpp \
+            Server/Commands/NICK/Nick.cpp \
+            Server/Commands/USER/User.cpp \
+            Server/Commands/Command.cpp \
+            Server/Commands/JOIN/Join.cpp \
+            channel/channel.cpp\
+            Server/Commands/PRIVMSG/PrivMsg.cpp\
+             Server/Commands/KICK/Kick.cpp
+        
 HEADERS = Client/Client.hpp \
-          Server/Server.hpp \
-          helper_functions/help.hpp \
-          Server/Commands/Command.hpp \
-          Server/Commands/PASS/Pass.hpp \
-          Server/Commands/NICK/Nick.hpp \
-          Server/Commands/USER/User.hpp \
-          Server/Commands/JOIN/Join.hpp \
+            Server/Server.hpp \
+            helper_functions/help.hpp \
+            Server/Commands/Command.hpp \
+            Server/Commands/PASS/Pass.hpp \
+            Server/Commands/NICK/Nick.hpp \
+            Server/Commands/USER/User.hpp \
+            Server/Commands/JOIN/Join.hpp \
+            Server/Commands/PRIVMSG/PrivMsg.hpp\
+             Server/Commands/KICK/Kick.hpp\
+            channel/channel.hpp\
+            Server/errorServer.hpp\
 
 OBJ      = $(SRC:.cpp=.o)
-CXX      = g++
+CXX      = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 RM       = rm -f
 
@@ -44,4 +50,4 @@ fclean: clean
 re: fclean all
 
 run: fclean all
-	./$(NAME) 8080 ps
+	./$(NAME) 8000  ps

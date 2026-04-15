@@ -28,7 +28,7 @@ std::vector<std::string> Help::split_command(std::string commads)
         {
             size_t  pos  = commads.find(tokens);
             
-            std::string cur = commads.substr(pos + 1);
+            std::string cur = commads.substr(pos);
             args.push_back(cur);
             break;
         }
@@ -56,4 +56,38 @@ std::string Help::clear_stirng(std::string str)
             temp += str[i];
     }
     return temp;
+}
+
+std::string Help::removetowpoints(std::string str)
+{
+    size_t pos = str.find(':');
+    if (pos != std::string::npos)
+        return str.substr(pos + 1);
+    return str;
+}
+
+int Help::find_towpoints(std::vector<std::string> commandss)
+{
+    for (size_t i = 0; i < commandss.size(); i++)
+    {
+        if (commandss[i][0] == ':')
+            return i;
+    }
+    return -1;
+}
+
+std::vector<std::string> Help::split_target(std::string target )
+{
+    std::vector<std::string> cur;
+    size_t end = target.find(',');
+    size_t start = 0;
+    while (end != std::string::npos)
+    {
+        cur.push_back(target.substr(start, end - start));
+        start = end + 1;
+        end = target.find(',', start);
+    }
+
+    cur.push_back(target.substr(start));
+    return cur;
 }

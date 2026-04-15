@@ -1,10 +1,47 @@
 #include "Server.hpp"
+
 #include "Commands/PASS/Pass.hpp"
 #include "Commands/NICK/Nick.hpp"
 #include "Commands/USER/User.hpp"
 #include "Commands/JOIN/Join.hpp"
+#include "Commands/PRIVMSG/PrivMsg.hpp"
+#include "Commands/KICK/Kick.hpp"
 
 int g_signal = 0;
+
+std::map<std::string, Channel>::iterator Server::findChannel(std::string channel_name , std::string nick , int fd) 
+{
+    std::map<std::string, Channel>::iterator it = this->channels.find(channel_name);
+    
+    if (it == this->channels.end())
+    {
+        std::string err = ERR_NOSUCHNICK(nick, channel_name);
+        if (send(fd, err.c_str(), err.length(), 0) < 0)
+            throw 401;
+    }
+    else
+    {
+        if (it->second.isMemberByFD(fd) == false)
+        {
+            std::string err = ERR_CANNOTSENDTOCHAN(nick, channel_name);
+            if (send(fd, err.c_str(), err.length(), 0) < 0)
+                throw 404;
+        }
+    }
+    return it;
+}
+
+std::map<std::string, Client *>::iterator Server::findClient(std::string nick_recaiver, int fd, const std::string nick_sender) 
+{
+    std::map<std::string, Client *>::iterator it_client = this->nick_names.find(nick_recaiver);
+    if (it_client == this->nick_names.end())
+    {
+        std::string err = ERR_NOSUCHNICK(nick_sender, nick_recaiver);
+        if (send(fd, err.c_str(), err.length(), 0) < 0)
+            throw 401;
+    }
+    return it_client;
+}
 
 void signalHandler(int sig)
 {
@@ -122,12 +159,16 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         User user;
         Pass pass;
         Join join;
-    
+        Privmsg privmsg;
+        Kick kick;
+
         nick.setServer(this);
         user.setServer(this);
         pass.setServer(this);
         join.setServer(this);
-    
+        privmsg.setServer(this);
+        kick.setServer(this);
+
         if (commandss.size() > 0)
         {
             if (nick.execute(commandss, it_client) == 0)
@@ -138,6 +179,10 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
                 return;
             else if (join.execute(commandss, it_client) == 0)
                 return ;
+            else if (privmsg.execute(commandss, it_client) == 0)
+                return;
+            else if (kick.execute(commandss, it_client) == 0)
+                return;
             else
             {
                 std::string err = ERR_UNKNOWNCOMMAND(it_client->second.getNickname(), commandss[0]);
@@ -249,8 +294,19 @@ void Server::handelClient(struct pollfd &even_client)
             std::cout << "Send 433 to client " << even_client.fd << ERR_NICKNAMEINUSE(it->second.getNickname());
         if (err == 462)
             std::cout << "Send 462 to client " << even_client.fd << ERR_ALREADYREGISTERED(it->second.getNickname());
+        if (err == 412)
+            std::cout << "Send 412 to client " << even_client.fd << ERR_NOTEXTTOSEND(it->second.getNickname());
+        if (err == 411)
+            std::cout << "Send 411 to client " << even_client.fd << ERR_NORECIPIENT(it->second.getNickname(), "PRIVMSG");
+        if (err == 407)
+            std::cout << "Send 407 to client " << even_client.fd << ERR_TOOMANYTARGETS(it->second.getNickname());
+        if (err == 401 )
+            std::cout << "Send 401 to client " << even_client.fd << "ERR_NOSUCHNICK 401 \n";
+        if (err == 404)
+            std::cout << "Send 404 to client " << even_client.fd << "ERR_CANNOTSENDTOCHAN 404 \n";
         
     }
+
     catch(const std::exception& e)
     {
         std::cerr << e.what() << std::endl;

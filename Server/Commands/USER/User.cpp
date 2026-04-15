@@ -44,9 +44,10 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     }
                     throw 462;
                 }
-
+                
                 it_client->second.setUsername(Help::clear_stirng(commandss[1]));
-                it_client->second.setRealname(Help::clear_stirng(commandss[4]));
+                it_client->second.setRealname(Help::removetowpoints(Help::clear_stirng(commandss[4])));
+                std::cout << "Client " << it_client->first << " set username to: " << commandss[1] << " and realname to: " << commandss[4] << std::endl;
                 if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                 {
                     if (it_client->second.isRegistered() == false)

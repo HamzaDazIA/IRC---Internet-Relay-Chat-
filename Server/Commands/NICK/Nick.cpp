@@ -74,6 +74,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                         server->check_nickname(commandss[1], oldNickname);
                         it_client->second.setNickname(commandss[1]);
                         server->set_NickNames(commandss[1], it_client);
+                        std::cout << "Client " << it_client->first << " set nickname to: " << commandss[1] << std::endl;
                         if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                         {
                             if (it_client->second.isRegistered() == false)
