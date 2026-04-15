@@ -71,7 +71,16 @@ int Join::execute(std::vector<std::string> commands,
         broadcastToChannel(channels[channel].getMembers(), joinMsg);
     // Step 7: make first client operator
         if (channels[channel].getMembers().size() == 1)
-            channels[channel].addOperator(&it_client->second);
+        {
+            if (channels[channel].getOperators().size() == 1)
+                continue;
+            else
+            {
+                channels[channel].addOperator(&it_client->second);
+                channels[channel].removeMember(&it_client->second);
+            }
+
+        }
     }
     return 0;
 }
