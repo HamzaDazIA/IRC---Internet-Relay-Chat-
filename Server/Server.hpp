@@ -2,6 +2,7 @@
 #define Server_HPP
 #include  "../channel/channel.hpp"
 #include <sys/socket.h>
+#include <cstring>
 #include <iostream>
 #include <fcntl.h>
 #include <map>
@@ -22,10 +23,9 @@
 
 //=== ERROR CODES AND MESSAGES ===
 // Return value indicating failure for system calls
-#define FAILED -1  
+#define FAILED -1
 
-
-class Server
+    class Server
 {
     private:
         int port ;
