@@ -69,14 +69,15 @@ int Invite::execute(std::vector<std::string> cmd,
 
     // 📩 send to target
     std::string inviteMsg =
-        ":" + it_client->second.getNickname() +
+        ":" + it_client->second.getNickname() + "!" +
+        it_client->second.getUsername() + "@" + it_client->second.getHostname() +
         " INVITE " + nick + " :" + channelName + "\r\n";
 
     send(target->getFd(), inviteMsg.c_str(), inviteMsg.size(), 0);
 
     // 📤 reply to inviter
     std::string reply =
-        ":server 341 " + it_client->second.getNickname() +
+        ":ft_irc.1337 341 " + it_client->second.getNickname() +
         " " + nick + " " + channelName + "\r\n";
 
     send(it_client->second.getFd(), reply.c_str(), reply.size(), 0);

@@ -17,19 +17,20 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
     
     if (it == this->channels.end())
     {
-        std::string err = ERR_NOSUCHNICK(nick, channel_name);
+        std::string err = ERR_NOSUCHCHANNEL(nick, channel_name);
         if (send(fd, err.c_str(), err.length(), 0) < 0)
-            throw 401;
+            throw 403;
+        throw 403;
     }
-    else
+
+    if (it->second.isMemberByFD(fd) == false)
     {
-        if (it->second.isMemberByFD(fd) == false)
-        {
-            std::string err = ERR_CANNOTSENDTOCHAN(nick, channel_name);
-            if (send(fd, err.c_str(), err.length(), 0) < 0)
-                throw 404;
-        }
+        std::string err = ERR_CANNOTSENDTOCHAN(nick, channel_name);
+        if (send(fd, err.c_str(), err.length(), 0) < 0)
+            throw 404;
+        throw 404;
     }
+
     return it;
 }
 
@@ -55,6 +56,7 @@ std::map<std::string, Client *>::iterator Server::findClient(std::string nick_re
         std::string err = ERR_NOSUCHNICK(nick_sender, nick_recaiver);
         if (send(fd, err.c_str(), err.length(), 0) < 0)
             throw 401;
+        throw 401;
     }
     return it_client;
 }

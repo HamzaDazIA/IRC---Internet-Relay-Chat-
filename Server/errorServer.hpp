@@ -48,18 +48,18 @@
 #define ERR_NOTEXTTOSEND(nick) (":ft_irc.1337 412 " + nick + " :No text to send" + ENDL)
 
 // 411 ERR_NORECIPIENT - Returned by the PRIVMSG command to indicate the message wasn’t delivered because there was no recipient given.
-#define ERR_NORECIPIENT(nick, command) (":ft_irc.1337 411 " + nick + " : No recipient given " + command + ENDL)
+#define ERR_NORECIPIENT(nick, command) (":ft_irc.1337 411 " + (nick) + " :No recipient given (" + (command) + ")" + ENDL)
 
 
 // 407 ERR_TOOMANYTARGETS - limit target 1 -> 20 in same time 
 #define ERR_TOOMANYTARGETS(nick) (":ft_irc.1337 407 " + nick + " : too many targets " + ENDL)
 
-// 401 ERR_NOSUCHCHANNEL -     "<client> <nickname> :No such nick/channel"
-#define ERR_NOSUCHNICK(nick, channel_name)(":ft_irc.1337 407 " + nick + " " + channel_name + " :No such nick/channel" + ENDL)
+// 401 ERR_NOSUCHNICK - "<client> <nickname> :No such nick/channel"
+#define ERR_NOSUCHNICK(nick, target) (":ft_irc.1337 401 " + (nick) + " " + (target) + " :No such nick/channel" + ENDL)
 
 // ERR_CANNOTSENDTOCHAN (404)   "<client> <channel> :Cannot send to channel"
-#define ERR_CANNOTSENDTOCHAN(nick, Channel_name) (":ft_irc.1337 404" + nick + " " + Channel_name + " :Cannot send to channel" + ENDL)
-#define ERR_CHANOPRIVSNEEDED(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :You're not channel operator" + ENDL)
+#define ERR_CANNOTSENDTOCHAN(nick, Channel_name) (":ft_irc.1337 404 " + (nick) + " " + (Channel_name) + " :Cannot send to channel" + ENDL)
+#define ERR_CHANOPRIVSNEEDED(nick, channel) (":ft_irc.1337 482 " + (nick) + " " + (channel) + " :You're not channel operator" + ENDL)
 
 // --- Replies ---
 #define REPLY_WELCOME(nick, hostname) ":" + hostname + " 001 " + nick + " :Welcome " + nick + " to the ft_irc network !\r\n"
@@ -79,7 +79,7 @@
 #define REPLY_INVITING(hostname, inviting, invited, channel) ":" + hostname + " 341 " + inviting + " " + invited + " " + channel + " :Inviting " + invited + " to " + channel + "\r\n"
 #define REPLY_INVITE(nick, username, clienthostname, invited, channel) ":" + nick + "!" + username + "@" + clienthostname + " INVITE " + invited + " :" + channel + "\r\n"
 #define REPLY_SETTOPIC(nick, uname, hostname, channel, topic) ":" + nick + "!~" + uname + "@" + hostname + " TOPIC " + channel + " :" + topic + "\r\n"
-#define REPLY_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + ":You are now an IRC operator\r\n"
+#define REPLY_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + " :You are now an IRC operator\r\n"
 #define REPLY_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
 #define RPL_NOTOPIC(hostname, channel) ":" + hostname + " 331 " + channel + " :No topic is set\r\n"
 #define RPL_TOPIC(hostname, channel, topic) ":" + hostname + " 332 " + channel + " :" + topic + "\r\n"

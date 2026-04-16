@@ -174,10 +174,10 @@ void Channel::broadcastToChannel(std::string message , int fd)
     {
         if (it->second->getFd() == fd)
             continue;
-        std::string msg = sender->second->getNickname() + "!" 
-            + sender->second->getUsername() + "@" 
-                + sender->second->getHostname() + " PRIVMSG " 
-                    + this->getName() + message + "\r\n";
+        std::string msg = ":" + sender->second->getNickname() + "!"
+            + sender->second->getUsername() + "@"
+                + sender->second->getHostname() + " PRIVMSG "
+                    + this->getName() + " " + message + "\r\n";
 
         if (send(it->second->getFd(), msg.c_str(), msg.size(), 0) < 0)
             throw std::runtime_error("send() failed");
