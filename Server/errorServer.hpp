@@ -12,22 +12,25 @@
 #define ERR_NEEDMOREPARAMS(nick, comand) (":ft_irc.1337 461 " + nick + " " + comand + " :Not enough parameters." + ENDL)
 
 // 462 ERR_ALREADYREGISTERED - Returned when client tries to re-register (PASS after authenticated)
-#define ERR_ALREADYREGISTERED(nick) (":ft_irc.1337 462 " + nick + " :You may not reregister." + ENDL)
+#define ERR_ALREADYREGISTERED(nick) (":ft_irc.1337 462 " + nick + " :You may not reregister" + ENDL)
 
 // 433 ERR_NICKNAMEINUSE - Returned when nickname is already taken by another client
-#define ERR_NICKNAMEINUSE(nick) (":ft_irc.1337 433 " + nick + " " + nick + " :Nickname is already in use." + ENDL)
+// Format: "<client> <nick> <newnick> :Nickname is already in use"
+#define ERR_NICKNAMEINUSE(nick, newnick) (":ft_irc.1337 433 " + (nick) + " " + (newnick) + " :Nickname is already in use" + ENDL)
 
 // 431 ERR_NONICKNAMEGIVEN - Returned when NICK command is sent without a nickname parameter
-#define ERR_NONICKNAMEGIVEN(nick) (":ft_irc.1337 431 " + nick + " :No nickname given." + ENDL)
+#define ERR_NONICKNAMEGIVEN(nick) (":ft_irc.1337 431 " + nick + " :No nickname given" + ENDL)
 
 // 432 ERR_ERRONEUSNICKNAME - Returned when nickname contains invalid characters or format
-#define ERR_ERRONEUSNICKNAME(nick) (":ft_irc.1337 432 " + nick + " :Erroneus nickname." + ENDL)
+// Format: "<client> <nick> <newnick> :Erroneous nickname"
+#define ERR_ERRONEUSNICKNAME(nick, newnick) (":ft_irc.1337 432 " + (nick) + " " + (newnick) + " :Erroneous nickname" + ENDL)
 
 // 451 ERR_NOTREGISTERED - Returned when client tries to execute a command that requires registration before completing registration
-#define ERR_NOTREGISTERED(nick, command) (":ft_irc.1337 451 " + nick + " " + command + " :You have not registered." + ENDL)
+#define ERR_NOTREGISTERED(nick) (":ft_irc.1337 451 " + (nick) + " :You have not registered" + ENDL)
 
 // 443 ERR_USERONCHANNEL - client already in channel
-#define ERR_USERONCHANNEL(nick, channel) (":ft_irc.1337 443 " + (nick) + " " + (channel) + " :is already on channel" + ENDL)
+// Format: "<client> <nick> <user> <channel> :is already on channel"
+#define ERR_USERONCHANNEL(nick, user, channel) (":ft_irc.1337 443 " + (nick) + " " + (user) + " " + (channel) + " :is already on channel" + ENDL)
 
 // 403 ERR_NOSUCHCHANNEL - channel doesn't exist
 #define ERR_NOSUCHCHANNEL(nick, channel) (":ft_irc.1337 403 " + (nick) + " " + (channel) + " :No such channel" + ENDL)
@@ -44,15 +47,16 @@
 // 475 ERR_BADCHANNELKEY - wrong channel key
 #define ERR_BADCHANNELKEY(nick, channel) (":ft_irc.1337 475 " + (nick) + " " + (channel) + " :Cannot join channel (+k)" + ENDL)
 
-// 412  ERR_BADCHANNELKEY - we dont have txt to send 
+// 412 ERR_NOTEXTTOSEND - Returned when no text is given to send
 #define ERR_NOTEXTTOSEND(nick) (":ft_irc.1337 412 " + nick + " :No text to send" + ENDL)
 
 // 411 ERR_NORECIPIENT - Returned by the PRIVMSG command to indicate the message wasn’t delivered because there was no recipient given.
 #define ERR_NORECIPIENT(nick, command) (":ft_irc.1337 411 " + (nick) + " :No recipient given (" + (command) + ")" + ENDL)
 
 
-// 407 ERR_TOOMANYTARGETS - limit target 1 -> 20 in same time 
-#define ERR_TOOMANYTARGETS(nick) (":ft_irc.1337 407 " + nick + " : too many targets " + ENDL)
+// 407 ERR_TOOMANYTARGETS - too many targets in a single command
+// Format: "<client> <nick> <target> :Too many targets"
+#define ERR_TOOMANYTARGETS(nick, target) (":ft_irc.1337 407 " + (nick) + " " + (target) + " :Too many targets" + ENDL)
 
 // 401 ERR_NOSUCHNICK - "<client> <nickname> :No such nick/channel"
 #define ERR_NOSUCHNICK(nick, target) (":ft_irc.1337 401 " + (nick) + " " + (target) + " :No such nick/channel" + ENDL)
@@ -99,9 +103,9 @@
 #define ERROR_INVALIDMODEPARAM(channel, hostname, flag) ":" + hostname + " 696 " + channel + " " + flag + " * you must specifiy a parameter for the op mode. Syntax: <nick>.\r\n"
 #define ERROR_INVALIDKEY(channel, hostname, key) ":" + hostname + " 525 " + channel + " :Key is not well-formed :`" + key + "`\r\n"
 #define ERROR_INVALIDMODEPARAM__KEY(channel, hostname, flag) ":" + hostname + " 696 " + channel + " " + flag + " * You must specify a parameter for the key mode. Syntax: <key>.\r\n"
-#define ERROR_USERNOTINCHANNEL(hostname, channel) ":" + hostname + " 441 " + channel + " " + ":they aren't on that channel\r\n"
-#define ERROR_NOPRIVILEGES(hostname, channel) ":" + hostname + " 482 " + channel + " " + ":You're not a channel operator\r\n"
-#define ERROR_NOPRIVILEGES__(hostname, channel, flag) ":" + hostname + " 482 " + channel + " " + ":You're not a channel operator to set channel mode " + flag + "\r\n"
+#define ERROR_USERNOTINCHANNEL(nick, user, channel) (":ft_irc.1337 441 " + (nick) + " " + (user) + " " + (channel) + " :They aren't on that channel" + ENDL)
+#define ERROR_NOPRIVILEGES(nick, channel) (":ft_irc.1337 482 " + (nick) + " " + (channel) + " :You're not a channel operator" + ENDL)
+#define ERROR_NOPRIVILEGES__(nick, channel, flag) (":ft_irc.1337 482 " + (nick) + " " + (channel) + " :You're not a channel operator to set channel mode " + (flag) + ENDL)
 #define ERROR_NOTONCHANNEL(hostname, channel) ":" + hostname + " 442 " + channel + " " + ":You're not on that channel\r\n"
 #define ERROR_NOSUCHCHANNEL(hostname, channel, nick) ":" + hostname + " 403 " + nick + " " + channel + " :No such channel\r\n"
 #define ERROR_NOSUCHNICK(hostname, channel, argument) ":" + hostname + " 401 " + channel + " " + argument + " :No such nickname\r\n"
@@ -111,7 +115,8 @@
 #define ERROR_REALNAME(nick, hostname) ":" + hostname + " 423 " + nick + " :Error in realename !\r\n"
 
 // --- Standard Errors (Modified signatures/values from original) ---
-#define ERR_UNKNOWNMODE(nick, hostname, channel, character) ":" + hostname + " 472 " + nick + " " + channel + " " + character + " :is unknown mode character to me\r\n"
+// 472 ERR_UNKNOWNMODE
+#define ERR_UNKNOWNMODE(nick, character) (":ft_irc.1337 472 " + (nick) + " " + (character) + " :is unknown mode character to me" + ENDL)
 #define ERR_NOTONCHANNEL(hostname, channel, nick) ":" + hostname + " 442 " + nick + " " + channel + " :You're not on that channel\r\n"
 
 #define ERR_KEYSET(hostname, channelname) ":" + hostname + " 467 " + channelname + " :Channel key already set\r\n"

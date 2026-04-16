@@ -215,7 +215,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     {
                         std::string err = ERROR_USERNOTINCHANNEL(
                             it_client->second.getNickname(),
-                            target->getNickname());
+                            target->getNickname(),
+                            channelName);
 
                         send(it_client->first, err.c_str(), err.length(), 0);
                         continue;
@@ -225,7 +226,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         if (check_user_in_channel(target, channel) == false)
                         {
                             std::string err = ERROR_USERNOTINCHANNEL(
-                                it_client->second.getNickname(), arg);
+                                it_client->second.getNickname(), arg, channelName);
                             send(it_client->first, err.c_str(), err.length(), 0);
                             continue;
                         }
@@ -256,9 +257,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 {
                     std::string err = ERR_UNKNOWNMODE(
                         it_client->second.getNickname(),
-                        std::string(1, c),
-                        channelName,
-                        "channel");
+                        std::string(1, c));
 
                     send(it_client->first, err.c_str(), err.length(), 0);
                     continue;

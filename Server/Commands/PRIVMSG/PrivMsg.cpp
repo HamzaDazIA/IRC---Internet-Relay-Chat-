@@ -13,7 +13,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
 
     if (commands[0] == this->lower || commands[0] == this->upper)
     {
-        std::string nick = (it_client->second.getNickname());
+        std::string nick = Help::nick_name(it_client->second.getNickname());
         if (commands.size() != 3)
         {
             int idx_message = Help::find_towpoints(commands);
@@ -41,7 +41,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             std::vector<std::string> targets = Help::split_target(commands[1]);
             if (targets.size() > 9)
             {
-                std::string err = ERR_TOOMANYTARGETS(nick);
+                std::string err = ERR_TOOMANYTARGETS(nick, commands[1]);
                 if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                     throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
                 throw 407;

@@ -50,7 +50,7 @@ int Invite::execute(std::vector<std::string> cmd,
     if (channel.isMember(target))
     {
         std::string err = ERR_USERONCHANNEL(
-            it_client->second.getNickname(), channelName);
+            it_client->second.getNickname(), nick, channelName);
         send(it_client->second.getFd(), err.c_str(), err.size(), 0);
         return 0;
     }

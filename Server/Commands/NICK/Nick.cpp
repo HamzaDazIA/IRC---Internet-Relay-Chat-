@@ -58,7 +58,8 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 if (status == false)
                 {
                     // 432 ERR_ERRONEUSNICKNAME - Invalid nickname format
-                    std::string err = ERR_ERRONEUSNICKNAME(commandss[1]);
+                    std::string clientNick = Help::nick_name(it_client->second.getNickname());
+                    std::string err = ERR_ERRONEUSNICKNAME(clientNick, commandss[1]);
                     if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                     {
                         throw std::runtime_error("Error sending ERR_ERRONEUSNICKNAME to client.");
@@ -89,7 +90,8 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         if (e == 433)
                         {
-                            std::string err = ERR_NICKNAMEINUSE(commandss[1]);
+                            std::string clientNick = Help::nick_name(it_client->second.getNickname());
+                            std::string err = ERR_NICKNAMEINUSE(clientNick, commandss[1]);
                             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                             {
                                 throw std::runtime_error("Error sending ERR_NICKNAMEINUSE to client.");

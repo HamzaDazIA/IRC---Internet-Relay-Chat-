@@ -314,10 +314,10 @@ void Server::handelClient(struct pollfd &even_client)
             std::cout << "Send message to client " << even_client.fd << "->" << ERR_NONICKNAMEGIVEN(it->second.getNickname());
 
         if (err == 432)
-            std::cout << "Send 432 to client " << even_client.fd << ERR_ERRONEUSNICKNAME(it->second.getNickname());
+            std::cout << "Send 432 to client " << even_client.fd << ERR_ERRONEUSNICKNAME(Help::nick_name(it->second.getNickname()), it->second.getNickname());
 
         if (err == 433)
-            std::cout << "Send 433 to client " << even_client.fd << ERR_NICKNAMEINUSE(it->second.getNickname());
+            std::cout << "Send 433 to client " << even_client.fd << ERR_NICKNAMEINUSE(Help::nick_name(it->second.getNickname()), it->second.getNickname());
         if (err == 462)
             std::cout << "Send 462 to client " << even_client.fd << ERR_ALREADYREGISTERED(it->second.getNickname());
         if (err == 412)
@@ -325,7 +325,7 @@ void Server::handelClient(struct pollfd &even_client)
         if (err == 411)
             std::cout << "Send 411 to client " << even_client.fd << ERR_NORECIPIENT(it->second.getNickname(), "PRIVMSG");
         if (err == 407)
-            std::cout << "Send 407 to client " << even_client.fd << ERR_TOOMANYTARGETS(it->second.getNickname());
+            std::cout << "Send 407 to client " << even_client.fd << ERR_TOOMANYTARGETS(Help::nick_name(it->second.getNickname()), "*");
         if (err == 401 )
             std::cout << "Send 401 to client " << even_client.fd << "ERR_NOSUCHNICK 401 \n";
         if (err == 404)
