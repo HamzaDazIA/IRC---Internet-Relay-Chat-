@@ -15,6 +15,13 @@ int main(int ac, char **av)
         std::cerr << "Error : The port number is not valide " << std::endl;
         return 1;
     }
+
+    if (strlen(av[2]) == 0)
+    {
+        std::cerr << "Error : Password cannot be empty " << std::endl;
+        return 1;
+    }
+    
     signal(SIGPIPE, SIG_IGN); // had line bash ignori la failte send() ila kan client saker la connexion and not terminate the server
     Server server(static_cast<short> (l_port), av[2]);
     try

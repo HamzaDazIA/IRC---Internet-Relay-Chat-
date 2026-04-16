@@ -60,13 +60,15 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         }
         else
         {
+            // Client is not authenticated, must set password first
             std::string nick = Help::nick_name(it_client->second.getNickname());
-            std::string err = ERR_PASSWDMISMATCH(nick);
+            std::string err = ERR_NOTREGISTERED(nick);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
             {
-                throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
+                throw std::runtime_error("Error sending ERR_NOTREGISTERED to client.");
             }
-            throw 464; 
+            std::cout << "Send 451 to client " << it_client->first << ": " << err << std::endl;
+            return 0;
         }
     }
     else
