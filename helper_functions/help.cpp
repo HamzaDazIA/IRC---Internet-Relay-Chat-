@@ -68,6 +68,7 @@ std::string Help::removetowpoints(std::string str)
 
 int Help::find_towpoints(std::vector<std::string> commandss)
 {
+    
     for (size_t i = 0; i < commandss.size(); i++)
     {
         if (commandss[i][0] == ':')

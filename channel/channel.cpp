@@ -130,20 +130,12 @@ void Channel::removeLimit()
     this->userLimit = 0;
     this->hasLimit = false;
 }
-bool Channel::isMember(Client* client)
+bool Channel::isMember(Client *client)
 {
-    std::map<int, Client*>::iterator it = members.begin();
-
-    // std::cout << "it->second->getNickname(): " << it->second->getNickname() << std::endl;
-    // std::cout << "client->getNickname(): " << client->getNickname() << std::endl;
-    while (it != members.end())
-    {
-                std::cout << "it nick: " << it->second->getNickname() << std::endl;
-        std::cout << "client nick: " << client->getNickname() << std::endl;
-        if (it->second->getNickname() == client->getNickname())
-            return true;
-        ++it;
-    }
+    if (!client)
+        return false;
+    if (members.find(client->getFd()) != members.end())
+        return true;
     return false;
 }
 void Channel::addOperatornick(Client* client){

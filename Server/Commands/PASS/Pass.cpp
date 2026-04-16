@@ -36,7 +36,7 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
     {
         if (it_client->second.isRegistered())
         {
-            std::string err = ERR_ALREADYREGISTERED(it_client->second.getNickname());
+            std::string err = ERR_ALREADYREGISTERED(Help::nick_name(it_client->second.getNickname()));
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
             {
                 throw std::runtime_error("Error sending ERR_ALREADYREGISTERED to client.");
@@ -44,18 +44,16 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             throw 462;
         }
 
-        if (commandss.size() > 1)
+        if (commandss.size() > 1 && !commandss[1].empty())
         {
             try
             {
-                if (commandss[1].empty())
-                    throw std::logic_error("Empty password");
                 this->checkPASS(commandss[1], it_client);
             }
             catch(const std::exception& e)
             {
                 std::cerr << e.what() << std::endl;
-                throw 464; // This causes client disconnect in handelClient
+                throw 464; 
             }
         }   
         else

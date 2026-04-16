@@ -287,7 +287,7 @@ void Server::handelClient(struct pollfd &even_client)
             std::string currentBuffer = it->second.getBuffer();
             currentBuffer += msg;
             it->second.setBuffer(currentBuffer);
-            // Here you can add further processing of the client's message
+          
         }
     }
     try
@@ -307,7 +307,6 @@ void Server::handelClient(struct pollfd &even_client)
                 throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
             }
             std::cout << "Disconnecting client " << even_client.fd << " due to PASSWDMISMATCH." << std::endl;
-            throw -1;
         }
 
         if (err == 431)
