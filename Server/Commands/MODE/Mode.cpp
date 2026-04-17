@@ -26,7 +26,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
             send(it_client->first, err.c_str(), err.length(), 0);
             return 0;
         }
-        if (command[1][0] == '#') // مشي command[1] == "#"
+        if (!command[1].empty() && command[1][0] == '#') // مشي command[1] == "#"
         {
             // handle channel mode
             std::string channelName = command[1];

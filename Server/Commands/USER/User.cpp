@@ -46,7 +46,18 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 }
                 
                 it_client->second.setUsername(Help::clear_stirng(commandss[1]));
-                it_client->second.setRealname(Help::removetowpoints(Help::clear_stirng(commandss[4])));
+                std::string realname = Help::removetowpoints(Help::clear_stirng(commandss[4]));
+                if (realname.empty())
+                {
+                    std::string nick = Help::nick_name(it_client->second.getNickname());
+                    std::string err = ERR_NEEDMOREPARAMS(nick, cmd);
+                    if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                    {
+                        throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
+                    }
+                    throw 461;
+                }
+                it_client->second.setRealname(realname);
                 std::cout << "Client " << it_client->first << " set username to: " << commandss[1] << " and realname to: " << commandss[4] << std::endl;
                 if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                 {
@@ -60,7 +71,7 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         }
         else
         {
-            // Client is not authenticated, must set password first
+    
             std::string nick = Help::nick_name(it_client->second.getNickname());
             std::string err = ERR_NOTREGISTERED(nick);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)

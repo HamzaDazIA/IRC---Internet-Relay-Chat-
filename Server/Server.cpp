@@ -19,16 +19,21 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
     {
         std::string err = ERR_NOSUCHCHANNEL(nick, channel_name);
         if (send(fd, err.c_str(), err.length(), 0) < 0)
-            throw 403;
-        throw 403;
+        {
+            throw std::runtime_error("Error sending ERR_NOSUCHCHANNEL to client.");
+        }
+        throw std::runtime_error("Error: Channel does not exist.");
+
     }
 
     if (it->second.isMemberByFD(fd) == false)
     {
         std::string err = ERR_CANNOTSENDTOCHAN(nick, channel_name);
         if (send(fd, err.c_str(), err.length(), 0) < 0)
-            throw 404;
-        throw 404;
+        {
+            throw std::runtime_error("Error sending ERR_CANNOTSENDTOCHAN to client.");
+        }
+        throw std::runtime_error("Error: Client is not a member of the channel.");
     }
 
     return it;
@@ -55,8 +60,10 @@ std::map<std::string, Client *>::iterator Server::findClient(std::string nick_re
     {
         std::string err = ERR_NOSUCHNICK(nick_sender, nick_recaiver);
         if (send(fd, err.c_str(), err.length(), 0) < 0)
-            throw 401;
-        throw 401;
+        {
+            throw std::runtime_error("Error sending ERR_NOSUCHNICK to client.");
+        }
+        throw std::runtime_error("Error: Recipient nickname does not exist.");
     }
     return it_client;
 }
@@ -172,7 +179,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
 {
     try
     {
-        std::vector<std::string> commandss = Help::split_command(commad);// Split the command into its components (e.g., command and parameters)
+        std::vector<std::string> commandss = Help::split_command(commad);
         Nick nick;
         User user;
         Pass pass;
@@ -193,10 +200,10 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
 
         if (commandss.size() > 0)
         {
-            if (nick.execute(commandss, it_client) == 0)
-                return;
-            else if (pass.execute(commandss, it_client) == 0)
+            if (pass.execute(commandss, it_client) == 0)
                 return ;
+            else if (nick.execute(commandss, it_client) == 0)
+                return;
             else if (user.execute(commandss, it_client) == 0)
                 return;
             else if (join.execute(commandss, it_client) == 0)
@@ -429,7 +436,11 @@ void Server::run(void)
                             std::map<int, Client>::iterator it = this->clients.find(this->fds[i].fd);
                             if (it != this->clients.end())
                             {
-                                
+                                for (std::map<std::string, Channel>::iterator _channel = this->channels.begin(); _channel != this->channels.end(); _channel++)
+                                {
+                                    _channel->second.removeMember(&it->second);
+                                    _channel->second.removeOperator(&it->second);   
+                                }
                                 std::string nick = it->second.getNickname();
                                 this->removeNickMap(nick);
                                 this->clients.erase(it);

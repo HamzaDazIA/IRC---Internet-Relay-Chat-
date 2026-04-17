@@ -22,7 +22,6 @@ void Pass::checkPASS(std::string pass, std::map<int, Client>::iterator &client)
     {
         throw std::logic_error("wrong password. Disconnecting.");
     }
-    
 }
 
 Pass::~Pass(){}

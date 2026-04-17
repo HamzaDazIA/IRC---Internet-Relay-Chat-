@@ -29,12 +29,12 @@ std::vector<std::string> Help::split_command(std::string commads)
             size_t  pos  = commads.find(tokens);
             
             std::string cur = commads.substr(pos);
-            args.push_back(cur);
+            args.push_back(Help::clear_stirng(cur));
             break;
         }
         else
         {
-            args.push_back(tokens);
+            args.push_back(Help::clear_stirng(tokens));
         }
     }
     return args;
@@ -43,7 +43,7 @@ std::vector<std::string> Help::split_command(std::string commads)
 
 std::string Help::nick_name(std::string nick)
 {
-    return (nick.empty() ? "*" : nick); // condition ? value_if_true : value_if_false;
+    return (nick.empty() ? "*" : nick); 
 
 }
 
@@ -68,11 +68,18 @@ std::string Help::removetowpoints(std::string str)
 
 int Help::find_towpoints(std::vector<std::string> commandss)
 {
-    
+
     for (size_t i = 0; i < commandss.size(); i++)
     {
-        if (commandss[i][0] == ':')
+        if (!commandss[i].empty() && commandss[i][0] == ':')
+        {
+            if (commandss[i].length() == 1)
+            {
+                return -1;
+            }
+
             return i;
+        }
     }
     return -1;
 }
