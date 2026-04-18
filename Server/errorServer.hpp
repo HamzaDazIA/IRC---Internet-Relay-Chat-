@@ -64,6 +64,8 @@
 // ERR_CANNOTSENDTOCHAN (404)   "<client> <channel> :Cannot send to channel"
 #define ERR_CANNOTSENDTOCHAN(nick, Channel_name) (":ft_irc.1337 404 " + (nick) + " " + (Channel_name) + " :Cannot send to channel" + ENDL)
 #define ERR_CHANOPRIVSNEEDED(nick, channel) (":ft_irc.1337 482 " + (nick) + " " + (channel) + " :You're not channel operator" + ENDL)
+// ERR_USERNOTINCHANNEL (401)
+#define ERR_USERNOTINCHANNEL(client, nick, channel) (":ft_irc.1337 482 " + (client) + " " + (nick), " ", (channel) + " ::They aren't on that channel" + ENDL)
 
 // --- Replies ---
 #define REPLY_WELCOME(nick, hostname) ":" + hostname + " 001 " + nick + " :Welcome " + nick + " to the ft_irc network !\r\n"
