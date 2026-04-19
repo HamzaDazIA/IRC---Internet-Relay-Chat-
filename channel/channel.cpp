@@ -1,8 +1,7 @@
 #include "channel.hpp"
 #include <sys/socket.h>
 
-Channel::Channel() : inviteOnly(false) {}
-
+Channel::Channel() : userLimit(0), hasLimit(false), inviteOnly(false), hasKey(false), topicMode(true) {}
 Channel::~Channel(){}
 Channel::Channel(const std::string& name)
 {
@@ -12,22 +11,12 @@ void Channel::setInviteOnly(bool status)
 {
     this->inviteOnly = status;
 }
-// std::string Channel::getKey() const
-// {
-//     return key;
-// }
+
 bool Channel::isInviteOnly() const
 {
     return inviteOnly;
 }
-// bool Channel::isKeyProtected() const
-// {
-//     return hasKey;
-// }
-// bool Channel::isInviteOnly() const
-// {
-//     return this->inviteOnly;
-// }
+
 std::string Channel::getName()
 {
     return this->name;
@@ -99,10 +88,7 @@ void Channel::setUserLimit(int limit){
     this-> userLimit = limit;
     this->hasLimit = true;
 }
-// void Channel::removeMember(Client* client)
-// {
-//     members.erase(client->getFd());
-// }
+
 void Channel::addMember(Client* client)
 {
     members[client->getFd()] = client;
@@ -181,4 +167,11 @@ bool Channel::isMemberByFD(int fd)
     if (this->members.find(fd) == this->members.end())
         return false;
     return true;
+}
+bool Channel::getTopicMode(){
+    return this->topicMode;
+}
+
+void Channel::setTopicMode(bool mode){
+    this->topicMode = mode;
 }

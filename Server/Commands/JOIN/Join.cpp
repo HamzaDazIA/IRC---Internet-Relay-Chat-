@@ -46,6 +46,7 @@ int Join::execute(std::vector<std::string> commands,
             Channel new_channel;
             new_channel.setName(channel);
             channels[channel] = new_channel;
+            
         }
         
         Channel &ch = channels[channel];

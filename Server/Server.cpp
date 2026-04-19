@@ -8,6 +8,7 @@
 #include "Commands/KICK/Kick.hpp"
 #include "Commands/MODE/Mode.hpp"
 #include "Commands/INVITE/Invite.hpp"
+#include "Commands/TOPIC/Topic.hpp"
 
 int g_signal = 0;
 
@@ -188,6 +189,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         Kick kick;
         Mode mode;
         Invite invite;
+        Topic topic;
 
         nick.setServer(this);
         user.setServer(this);
@@ -197,6 +199,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         kick.setServer(this);
         mode.setServer(this);
         invite.setServer(this);
+        topic.setServer(this);
 
         if (commandss.size() > 0)
         {
@@ -215,6 +218,8 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
             else if (mode.execute(commandss, it_client) == 0)
                 return;
             else if (invite.execute(commandss, it_client) == 0)
+                return;
+            else if (topic.execute(commandss, it_client) == 0)
                 return;
             else
             {

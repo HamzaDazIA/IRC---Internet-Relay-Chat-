@@ -15,6 +15,7 @@ private:
     bool hasLimit;
     bool inviteOnly;
     bool hasKey;
+    bool topicMode;
     std::map<std::string, Client *> nick; // Map of channel name to Channel object
     std::map<int, Client *> members;
     std::map<int, Client *> operators;
@@ -29,6 +30,8 @@ public:
     std::string getName();
     void setInviteOnly(bool status);
     bool isInviteOnly() const;
+    bool getTopicMode();
+    void setTopicMode(bool mode);
     void removeKey();
     bool isKeyProtected() const;
     std::string getTopic();

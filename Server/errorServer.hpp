@@ -88,8 +88,8 @@
 #define REPLY_SETTOPIC(nick, uname, hostname, channel, topic) ":" + nick + "!~" + uname + "@" + hostname + " TOPIC " + channel + " :" + topic + "\r\n"
 #define REPLY_YOUREOPER(hostname, nick) ":" + hostname + " 381 " + nick + " :You are now an IRC operator\r\n"
 #define REPLY_KICK(kicker, username, host, channel, targetuser, reason) ":" + kicker + "!" + username + "@" + host + " KICK " + channel + " " + targetuser + " :" + reason + "\r\n"
-#define RPL_NOTOPIC(hostname, channel) ":" + hostname + " 331 " + channel + " :No topic is set\r\n"
-#define RPL_TOPIC(hostname, channel, topic) ":" + hostname + " 332 " + channel + " :" + topic + "\r\n"
+#define RPL_NOTOPIC(nick, channel) (":ft_irc.1337 331 " + (nick) + " " + (channel) + " :No topic is set" + ENDL)
+#define RPL_TOPIC(nick, channel, topic) (":ft_irc.1337 332 " + (nick) + " " + (channel) + " :" + (topic) + ENDL)
 
 // --- Custom Errors (Using ERROR_ prefix) ---
 #define ERROR_PASSWDMISMATCH(nick, hostname) ":" + hostname + " 464 " + nick + " :Password incorrect !\r\n"
@@ -120,8 +120,7 @@
 // --- Standard Errors (Modified signatures/values from original) ---
 // 472 ERR_UNKNOWNMODE
 #define ERR_UNKNOWNMODE(nick, character) (":ft_irc.1337 472 " + (nick) + " " + (character) + " :is unknown mode character to me" + ENDL)
-#define ERR_NOTONCHANNEL(hostname, channel, nick) ":" + hostname + " 442 " + nick + " " + channel + " :You're not on that channel\r\n"
-
+#define ERR_NOTONCHANNEL(nick, channel) (":ft_irc.1337 442 " + (nick) + " " + (channel) + " :You're not on that channel" + ENDL)
 #define ERR_KEYSET(hostname, channelname) ":" + hostname + " 467 " + channelname + " :Channel key already set\r\n"
 
 // --- Messages ---
