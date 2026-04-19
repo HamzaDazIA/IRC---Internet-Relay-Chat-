@@ -46,6 +46,7 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
             std::string err = ERR_CHANOPRIVSNEEDED(it_client->second.getNickname(), channel);
             if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
                 throw std::runtime_error("send() failed");
+            return 0;
         }
         // if (currentChan.isMember(&it_client->second))
         // {
@@ -79,30 +80,18 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
             throw std::runtime_error("send() failed");
         return 0;
     }
-
+    std::string kickMsg = ":" + it_client->second.getNickname()
+                        + "!" + it_client->second.getUsername()
+                        + "@" + it_client->second.getHostname()
+                        + " KICK " + channel
+                        + " " + target
+                        + " :Kicked\r\n";
+    broadcastToChannel(members, kickMsg);
 // found → remove from channel
     currentChan.removeMember(targetClient);     
     return 0;
 }
 
-std::vector<std::string> Kick::spliter(std::string input)
-{
-    std::vector<std::string> result;
-
-    size_t start = 0;
-    size_t pos;
-
-    while ((pos = input.find(',', start)) != std::string::npos)
-    {
-        result.push_back(input.substr(start, pos - start));
-        start = pos + 1;
-    }
-
-    // add last part
-    result.push_back(input.substr(start));
-
-    return result;
-}
 void Kick::broadcastToChannel(std::map<int, Client *> &members, std::string message)
 {
     std::map<int, Client *>::iterator it;
