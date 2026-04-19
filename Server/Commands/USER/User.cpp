@@ -71,7 +71,6 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         }
         else
         {
-    
             std::string nick = Help::nick_name(it_client->second.getNickname());
             std::string err = ERR_NOTREGISTERED(nick);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)

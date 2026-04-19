@@ -12,10 +12,10 @@
 
 int g_signal = 0;
 
-std::map<std::string, Channel>::iterator Server::findChannel(std::string channel_name , std::string nick , int fd) 
+std::map<std::string, Channel>::iterator Server::findChannel(std::string channel_name, std::string nick, int fd)
 {
     std::map<std::string, Channel>::iterator it = this->channels.find(channel_name);
-    
+
     if (it == this->channels.end())
     {
         std::string err = ERR_NOSUCHCHANNEL(nick, channel_name);
@@ -24,7 +24,6 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
             throw std::runtime_error("Error sending ERR_NOSUCHCHANNEL to client.");
         }
         throw std::runtime_error("Error: Channel does not exist.");
-
     }
 
     if (it->second.isMemberByFD(fd) == false)
@@ -40,7 +39,7 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
     return it;
 }
 
-Client* Server::getClientByNick(const std::string& nick)
+Client *Server::getClientByNick(const std::string &nick)
 {
     std::map<int, Client>::iterator it = this->clients.begin();
 
@@ -53,8 +52,7 @@ Client* Server::getClientByNick(const std::string& nick)
     return NULL;
 }
 
-
-std::map<std::string, Client *>::iterator Server::findClient(std::string nick_recaiver, int fd, const std::string nick_sender) 
+std::map<std::string, Client *>::iterator Server::findClient(std::string nick_recaiver, int fd, const std::string nick_sender)
 {
     std::map<std::string, Client *>::iterator it_client = this->nick_names.find(nick_recaiver);
     if (it_client == this->nick_names.end())
@@ -76,14 +74,15 @@ void signalHandler(int sig)
     g_signal = 1;
 }
 
-Server::Server(){}
+Server::Server() {}
 Server::Server(int port, std::string password)
 {
     this->port = port;
     this->password = password;
 }
 
-Server::~Server(){
+Server::~Server()
+{
     for (size_t i = 0; i < fds.size(); i++)
         close(fds[i].fd);
 }
@@ -93,13 +92,12 @@ int Server::get_port(void) const
     return this->port;
 }
 
-
 std::string Server::get_password() const
 {
     return this->password;
 }
 
-void Server::removeNickMap(std::string nick) 
+void Server::removeNickMap(std::string nick)
 {
     std::map<std::string, Client *>::iterator it = this->nick_names.find(nick);
 
@@ -107,14 +105,13 @@ void Server::removeNickMap(std::string nick)
     {
         this->nick_names.erase(it);
     }
-
 }
 
 void Server::fd_to_NonBlocking(int &fd)
 {
     int status = fcntl(fd, F_GETFL, 0);
 
-    if (status == FAILED )
+    if (status == FAILED)
     {
         throw std::runtime_error("Error fcntl: FAILED Get file status flags.");
     }
@@ -123,13 +120,12 @@ void Server::fd_to_NonBlocking(int &fd)
     {
         throw std::runtime_error("Error fnctl: FAILED set file  NON-BLOCK");
     }
-
 }
-void Server::set_NickNames(std::string nick , std::map<int , Client>::iterator &it)
+void Server::set_NickNames(std::string nick, std::map<int, Client>::iterator &it)
 {
     this->nick_names.insert(std::make_pair(nick, &it->second));
 }
-void Server::check_nickname(std::string nick , std::string old)
+void Server::check_nickname(std::string nick, std::string old)
 {
     if (this->nick_names.find(nick) != this->nick_names.end())
     {
@@ -138,7 +134,6 @@ void Server::check_nickname(std::string nick , std::string old)
 
     !old.empty() ? nick_names.erase(old) : 0;
     return;
-
 }
 
 void Server::handelNewClient(int &server_fd)
@@ -149,26 +144,25 @@ void Server::handelNewClient(int &server_fd)
     int newClient_fd = accept(server_fd, (sockaddr *)&newClient, &clientlen);
     if (newClient_fd == FAILED)
     {
-        throw std::runtime_error ("Error ACCEPT: FAILED accept");
+        throw std::runtime_error("Error ACCEPT: FAILED accept");
     }
     try
     {
         this->fd_to_NonBlocking(newClient_fd);
-        
+
         struct pollfd client_poll = {};
         client_poll.fd = newClient_fd;
         client_poll.events = POLLIN;
         client_poll.revents = 0;
-        
+
         this->fds.push_back(client_poll);
         Client obj;
         obj.setFd(newClient_fd);
         obj.setHostname(inet_ntoa(newClient.sin_addr));
         this->clients.insert(std::make_pair(newClient_fd, obj));
-        std::cout << "New client connected: " << newClient_fd  << " Hostname: " << obj.getHostname()   << std::endl;
-        
+        std::cout << "New client connected: " << newClient_fd << " Hostname: " << obj.getHostname() << std::endl;
     }
-    catch(const std::exception& e)
+    catch (const std::exception &e)
     {
         close(newClient_fd);
         std::cerr << e.what() << '\n';
@@ -176,7 +170,7 @@ void Server::handelNewClient(int &server_fd)
     }
 }
 
-void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::string commad)
+void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::string commad)
 {
     try
     {
@@ -191,6 +185,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         Invite invite;
         Topic topic;
 
+        topic.setServer(this);
         nick.setServer(this);
         user.setServer(this);
         pass.setServer(this);
@@ -199,18 +194,17 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
         kick.setServer(this);
         mode.setServer(this);
         invite.setServer(this);
-        topic.setServer(this);
 
         if (commandss.size() > 0)
         {
             if (pass.execute(commandss, it_client) == 0)
-                return ;
+                return;
             else if (nick.execute(commandss, it_client) == 0)
                 return;
             else if (user.execute(commandss, it_client) == 0)
                 return;
             else if (join.execute(commandss, it_client) == 0)
-                return ;
+                return;
             else if (privmsg.execute(commandss, it_client) == 0)
                 return;
             else if (kick.execute(commandss, it_client) == 0)
@@ -229,7 +223,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client , std::str
                     throw std::runtime_error("Error sending ERR_UNKNOWNCOMMAND to client.");
                 }
                 std::cout << "Send 421 to client " << it_client->first << ": " << commandss[0] << std::endl;
-                return ;
+                return;
             }
         }
     }
@@ -243,15 +237,15 @@ void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
 {
     std::string temp = it_client->second.getBuffer();
     size_t pos = temp.find('\n');
-    while((pos != std::string::npos))
+    while ((pos != std::string::npos))
     {
-        std::string commad  = temp.substr(0, pos);
+        std::string commad = temp.substr(0, pos);
 
         commad = Help::trim(commad);
-        it_client->second.erase_buffer(0 , pos + 1 );
+        it_client->second.erase_buffer(0, pos + 1);
         if (!commad.empty())
         {
-            this->handelCommand(it_client, commad); // send command after split him to proccesing 
+            this->handelCommand(it_client, commad); // send command after split him to proccesing
         }
         temp = it_client->second.getBuffer();
         pos = temp.find('\n');
@@ -261,7 +255,7 @@ void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
 void Server::handelClient(struct pollfd &even_client)
 {
 
-    std::map<int, Client>::iterator  it = this->clients.find(even_client.fd);
+    std::map<int, Client>::iterator it = this->clients.find(even_client.fd);
 
     if (it == this->clients.end())
     {
@@ -278,19 +272,19 @@ void Server::handelClient(struct pollfd &even_client)
             // EWOULDBLOCK or EAGAIN means no data available yet (not an error for non-blocking)
             if (errno == EAGAIN || errno == EWOULDBLOCK)
             {
-                return ;
+                return;
             }
             else
             {
-               std::cout << "Error receiving data from client " << even_client.fd << std::endl;
-               throw -1;
+                std::cout << "Error receiving data from client " << even_client.fd << std::endl;
+                throw -1;
             }
         }
         else if (bytesRead == 0)
         {
             // Client disconnected gracefully (closed connection)
-           std::cout << "Client " << even_client.fd << " disconnected." << std::endl;
-           throw -1;
+            std::cout << "Client " << even_client.fd << " disconnected." << std::endl;
+            throw -1;
         }
         else
         {
@@ -299,7 +293,6 @@ void Server::handelClient(struct pollfd &even_client)
             std::string currentBuffer = it->second.getBuffer();
             currentBuffer += msg;
             it->second.setBuffer(currentBuffer);
-          
         }
     }
     try
@@ -307,7 +300,7 @@ void Server::handelClient(struct pollfd &even_client)
         // Process complete commands from buffer (terminated by \r\n)
         this->handelBuffer(it);
     }
-    catch(int err) // Catch integer exceptions thrown by command handlers
+    catch (int err) // Catch integer exceptions thrown by command handlers
     {
         // 464 ERR_PASSWDMISMATCH - Wrong password, disconnect client
         if (err == 464)
@@ -337,18 +330,16 @@ void Server::handelClient(struct pollfd &even_client)
             std::cout << "Send 411 to client " << even_client.fd << ERR_NORECIPIENT(it->second.getNickname(), "PRIVMSG");
         if (err == 407)
             std::cout << "Send 407 to client " << even_client.fd << ERR_TOOMANYTARGETS(Help::nick_name(it->second.getNickname()), "*");
-        if (err == 401 )
+        if (err == 401)
             std::cout << "Send 401 to client " << even_client.fd << "ERR_NOSUCHNICK 401 \n";
         if (err == 404)
             std::cout << "Send 404 to client " << even_client.fd << "ERR_CANNOTSENDTOCHAN 404 \n";
-        
     }
 
-    catch(const std::exception& e)
+    catch (const std::exception &e)
     {
         std::cerr << e.what() << std::endl;
     }
-    
 }
 
 int Server::start_server()
@@ -387,7 +378,7 @@ void Server::run(void)
 {
     int server_fd = this->start_server();
     struct pollfd fd_info = {};
-    fd_info.fd  = server_fd;
+    fd_info.fd = server_fd;
     fd_info.events = POLLIN;
     fd_info.revents = 0;
     this->fds.push_back(fd_info);
@@ -395,14 +386,14 @@ void Server::run(void)
     signal(SIGTERM, signalHandler);
     int poll_flag = 0;
 
-    while(!g_signal)
+    while (!g_signal)
     {
         poll_flag = poll(this->fds.data(), this->fds.size(), -1);
         if (poll_flag == FAILED)
         {
             if (errno == EINTR) // If poll was interrupted by a signal, we can choose to continue or break the loop
             {
-                break ;
+                break;
             }
             else
             {
@@ -410,18 +401,18 @@ void Server::run(void)
             }
             throw std::runtime_error("Error poll: FAILED polling fds.");
         }
-        for (size_t i = 0 ; i < this->fds.size(); i++)
+        for (size_t i = 0; i < this->fds.size(); i++)
         {
             if (this->fds[i].revents & POLLIN)
             {
 
-                if (this->fds[i].fd == server_fd)   
+                if (this->fds[i].fd == server_fd)
                 {
                     try
                     {
                         this->handelNewClient(server_fd);
                     }
-                    catch(const std::exception& e)
+                    catch (const std::exception &e)
                     {
                         std::cerr << e.what() << std::endl;
                         continue; // Continue accepting new clients even if one fails
@@ -432,9 +423,9 @@ void Server::run(void)
                     try
                     {
                         this->handelClient(fds[i]);
-                    } 
+                    }
 
-                    catch(int err)
+                    catch (int err)
                     {
                         if (err == -1)
                         {
@@ -444,13 +435,13 @@ void Server::run(void)
                                 for (std::map<std::string, Channel>::iterator _channel = this->channels.begin(); _channel != this->channels.end(); _channel++)
                                 {
                                     _channel->second.removeMember(&it->second);
-                                    _channel->second.removeOperator(&it->second);   
+                                    _channel->second.removeOperator(&it->second);
                                 }
                                 std::string nick = it->second.getNickname();
                                 this->removeNickMap(nick);
                                 this->clients.erase(it);
                             }
-                            for(std::vector<struct pollfd>::iterator p_it = this->fds.begin(); p_it != this->fds.end(); ++p_it)
+                            for (std::vector<struct pollfd>::iterator p_it = this->fds.begin(); p_it != this->fds.end(); ++p_it)
                             {
                                 if (p_it->fd == this->fds[i].fd)
                                 {
@@ -459,7 +450,6 @@ void Server::run(void)
                                     i--;
                                     break;
                                 }
-
                             }
                         }
                     }
@@ -467,12 +457,16 @@ void Server::run(void)
             }
         }
     }
-
 }
 
 void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
 {
-    Client &client = it_client->second;
+
+    if (it_client->second.getNickname() == "sal3os")
+    {
+        return;
+    }
+        Client &client = it_client->second;
     int fd = it_client->first;
     std::string nick = client.getNickname();
     std::string user = client.getUsername();
@@ -487,7 +481,7 @@ void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
     if (send(fd, rpl2.c_str(), rpl2.length(), 0) == -1)
     {
         throw std::runtime_error("Error sending welcome message to client.");
-    } 
+    }
     std::string rpl3 = ":" + this->serverNAME + " 003 " + nick + " :This server was created Dec 21 2025\r\n";
     if (send(fd, rpl3.c_str(), rpl3.length(), 0) == -1)
     {
@@ -500,6 +494,7 @@ void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
     }
 }
 
-std::map<std::string, Channel>& Server::getChannels(){
+std::map<std::string, Channel> &Server::getChannels()
+{
     return this->channels;
 }

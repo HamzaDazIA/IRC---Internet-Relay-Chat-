@@ -1,61 +1,75 @@
-NAME    = DEmoserver
-SRC     = Server/main.cpp \
-            Client/Client.cpp \
-            Server/Server.cpp \
-            helper_functions/help.cpp \
-            Server/Commands/PASS/Pass.cpp \
-            Server/Commands/NICK/Nick.cpp \
-            Server/Commands/USER/User.cpp \
-            Server/Commands/Command.cpp \
-            Server/Commands/JOIN/Join.cpp \
-            channel/channel.cpp\
-            Server/Commands/PRIVMSG/PrivMsg.cpp\
-             Server/Commands/KICK/Kick.cpp\
-            Server/Commands/MODE/Mode.cpp\
-            Server/Commands/TOPIC/Topic.cpp\
-            Server/Commands/INVITE/Invite.cpp
+NAME          = ircServer
+BONUS_NAME    = Bot
 
+SRC           = Server/main.cpp \
+                Client/Client.cpp \
+                Server/Server.cpp \
+                helper_functions/help.cpp \
+                Server/Commands/PASS/Pass.cpp \
+                Server/Commands/NICK/Nick.cpp \
+                Server/Commands/USER/User.cpp \
+                Server/Commands/Command.cpp \
+                Server/Commands/JOIN/Join.cpp \
+                channel/channel.cpp \
+                Server/Commands/PRIVMSG/PrivMsg.cpp \
+                Server/Commands/KICK/Kick.cpp \
+                Server/Commands/MODE/Mode.cpp \
+                Server/Commands/INVITE/Invite.cpp \
+                Server/Commands/TOPIC/Topic.cpp
 
+SRC_BONUS     = Boot/Bot.cpp \
+                Boot/main.cpp \
+                helper_functions/help.cpp
 
-HEADERS = Client/Client.hpp \
-            Server/Server.hpp \
-            helper_functions/help.hpp \
-            Server/Commands/Command.hpp \
-            Server/Commands/PASS/Pass.hpp \
-            Server/Commands/NICK/Nick.hpp \
-            Server/Commands/USER/User.hpp \
-            Server/Commands/JOIN/Join.hpp \
-            Server/Commands/PRIVMSG/PrivMsg.hpp\
-             Server/Commands/KICK/Kick.hpp\
-            channel/channel.hpp\
-            Server/errorServer.hpp\
-            Server/Commands/MODE/Mode.hpp\
-            Server/Commands/INVITE/Invite.hpp\
-            Server/Commands/TOPIC/Topic.hpp\
+HEADERS       = Client/Client.hpp \
+                Server/Server.hpp \
+                helper_functions/help.hpp \
+                Server/Commands/Command.hpp \
+                Server/Commands/PASS/Pass.hpp \
+                Server/Commands/NICK/Nick.hpp \
+                Server/Commands/USER/User.hpp \
+                Server/Commands/JOIN/Join.hpp \
+                Server/Commands/PRIVMSG/PrivMsg.hpp \
+                Server/Commands/KICK/Kick.hpp \
+                channel/channel.hpp \
+                Server/errorServer.hpp \
+                Server/Commands/MODE/Mode.hpp \
+                Server/Commands/INVITE/Invite.hpp \
+                Server/Commands/TOPIC/Topic.hpp
 
-OBJ      = $(SRC:.cpp=.o)
-CXX      = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 #-fsanitize=address
-RM       = rm -f
+HEADERS_BONUS = Boot/Bot.hpp \
+                helper_functions/help.hpp
 
-.PHONY: all clean fclean re run
+OBJ           = $(SRC:.cpp=.o)
+OBJ_BONUS     = $(SRC_BONUS:.cpp=.o)
 
-# ← recompile if any .hpp changes
-%.o: %.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+CXX           = c++
+CXXFLAGS      = -Wall -Wextra -Werror -std=c++98 -O2 #-fsanitize=address
+RM            = rm -f
 
 all: $(NAME)
 
 $(NAME): $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $(NAME) $(OBJ)
 
+%.o: %.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+bonus: $(BONUS_NAME)
+
+$(BONUS_NAME): $(OBJ_BONUS)
+	$(CXX) $(CXXFLAGS) -o $(BONUS_NAME) $(OBJ_BONUS)
+
+Boot/%.o: Boot/%.cpp $(HEADERS_BONUS)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 clean:
-	$(RM) $(OBJ)
+	$(RM) $(OBJ) $(OBJ_BONUS)
 
 fclean: clean
-	$(RM) $(NAME)
+	$(RM) $(NAME) $(BONUS_NAME)
 
-re: fclean all
+re: fclean all bonus
 
 run: fclean all
-	./$(NAME) 8000  ps
+	./$(NAME) 8000 ps

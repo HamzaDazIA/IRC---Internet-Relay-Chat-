@@ -1,7 +1,7 @@
 #include "help.hpp"
 
 
-std::string Help::trim(std::string &str)
+std::string Help::trim(const std::string &str)
 {
 
     std::string whitespace = " \t\n\r";
@@ -98,4 +98,9 @@ std::vector<std::string> Help::split_target(std::string target )
 
     cur.push_back(target.substr(start));
     return cur;
+}
+
+int Help::getRandomNumber(int min, int max)
+{
+    return rand() % (max - min + 1) + min;
 }
