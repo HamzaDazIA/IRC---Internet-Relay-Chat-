@@ -32,7 +32,7 @@ HEADERS = Client/Client.hpp \
 
 OBJ      = $(SRC:.cpp=.o)
 CXX      = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -fsanitize=address
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 #-fsanitize=address
 RM       = rm -f
 
 .PHONY: all clean fclean re run
