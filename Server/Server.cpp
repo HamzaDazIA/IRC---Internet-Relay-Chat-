@@ -12,6 +12,30 @@
 
 int g_signal = 0;
 
+void Server::removeChannel(std::string name)
+{
+    std::map<std::string, Channel>::iterator it = this->channels.find(name);
+    if (it != this->channels.end())
+    {
+        this->channels.erase(it);
+    }
+}
+
+void Server::serverCheckEmptyChannels()
+{
+    for (std::map<std::string , Channel>::iterator it = this->channels.begin(); it != this->channels.end();)
+    {
+        if (it->second.getMembers().empty() && it->second.getOperators().empty())
+        {
+            std::cout << "Removing empty channel: " << it->first << std::endl;
+            it = this->channels.erase(it++);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
 std::map<std::string, Channel>::iterator Server::findChannel(std::string channel_name, std::string nick, int fd)
 {
     std::map<std::string, Channel>::iterator it = this->channels.find(channel_name);
@@ -46,7 +70,7 @@ Client* Server::getClientByNick(const std::string& nick)
     while (it != clients.end())
     {
         if (it->second.getNickname() == nick)
-            return &(it->second); // ✅ pointer صحيح
+            return &(it->second);
         ++it;
     }
     return NULL;
@@ -185,6 +209,9 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
         Invite invite;
         Topic topic;
 
+        serverCheckEmptyChannels();
+        
+
         invite.setServer(this);
         topic.setServer(this);
         nick.setServer(this);
@@ -203,7 +230,17 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
                 return;
             else if (user.execute(commandss, it_client) == 0)
                 return;
-            else if (join.execute(commandss, it_client) == 0)
+            if (it_client->second.isRegistered() == false)
+            {
+                std::string err = ERR_NOTREGISTERED(it_client->second.getNickname());
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                {
+                    throw std::runtime_error("Error sending ERR_NOTREGISTERED to client.");
+                }
+                std::cout << "Send 451 to client " << it_client->first << ": " << commandss[0] << std::endl;
+                return;
+            }
+            else if (join.execute(commandss, it_client) == 0 )
                 return;
             else if (privmsg.execute(commandss, it_client) == 0)
                 return;
@@ -403,6 +440,7 @@ void Server::run(void)
         }
         for (size_t i = 0; i < this->fds.size(); i++)
         {
+            
             if (this->fds[i].revents & POLLIN)
             {
 

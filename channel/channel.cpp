@@ -147,6 +147,7 @@ bool Channel::isOperator(Client* client){
 
 void Channel::broadcastToChannel(std::string message , int fd)
 {
+
     std::map<int, Client *>::iterator sender = this->members.find(fd);
     for (std::map<int, Client *>::iterator it = this->members.begin(); it != this->members.end(); it++)
     {
@@ -155,7 +156,7 @@ void Channel::broadcastToChannel(std::string message , int fd)
         std::string msg = ":" + sender->second->getNickname() + "!"
             + sender->second->getUsername() + "@"
                 + sender->second->getHostname() + " PRIVMSG "
-                    + this->getName() + " " + message + "\r\n";
+                    + this->getName() + " :" + message + "\r\n";
 
         if (send(it->second->getFd(), msg.c_str(), msg.size(), 0) < 0)
             throw std::runtime_error("send() failed");

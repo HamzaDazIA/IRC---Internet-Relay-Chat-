@@ -73,7 +73,7 @@ int Help::find_towpoints(std::vector<std::string> commandss)
     {
         if (!commandss[i].empty() && commandss[i][0] == ':')
         {
-            if (commandss[i].length() == 1)
+            if (commandss[i].length() == 1 )
             {
                 return -1;
             }

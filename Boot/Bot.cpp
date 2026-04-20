@@ -95,20 +95,13 @@ void Bot::options(std::string msg, std::string sender)
     }
     else if (!args.empty() && args[0] == "HELP")
     {
-        std::string helpMsg = "Available commands: JOCK, MUSICS, MOVIE, GAME, OUT, HELP\r\n";
+        std::string helpMsg = "PRIVMSG " + sender + " :Available commands: JOCK, MUSICS, MOVIE, GAME, HELP\r\n";
         if (send(this->fd, helpMsg.c_str(), helpMsg.length(), 0) < 0)
         {
             throw std::runtime_error("Failed to send HELP response to server.");
         }
     }
-    else if (!args.empty() && args[0] == "OUT" && sender[0] == '#')
-    {
-        std::string kick = "KICK " + sender + "sal3os" + " :I am kicking myself out\r\n";
-        if (send(this->fd, kick.c_str(), kick.length(), 0) < 0)
-        {
-            throw std::runtime_error("Failed to send KICK command to server.");
-        }
-    }
+
     else if (!args.empty() && args[0] == "SHUTDOWN")
     {
         std::string exitMsg = "Goodbye!\r\n";
@@ -129,12 +122,23 @@ void Bot::options(std::string msg, std::string sender)
     }
 }
 
+void removeTowPoints (std::string &message)
+{
+    size_t pos = message.find(':');
+    if (pos != std::string::npos)
+    {
+        message.erase(pos, 1);
+    }
+}
+
 void Bot::handelServerMessage(std::string message)
 {
     message = Help::trim(message);
-    
+
+    removeTowPoints(message);
+
     std::vector<std::string> args = Help::split_command(message);
-    for (size_t i = 0; i < args.size(); i++)
+    for(size_t i = 0; i < args.size(); i++)
     {
         std::cout << "Arg " << i << ": " << args[i] << std::endl;
     }
@@ -150,10 +154,7 @@ void Bot::handelServerMessage(std::string message)
             std::cout << "The Bot has joined the channel: " << args[3] << std::endl;
             return;
         }
-        // if (args.size() > 1 && args[1] == "PRIVMSG" && args[2][0] == "#")
-        // {
-        //     std::string msg =
-        // }
+
         std::string msg = args.back();
         msg = Help::trim(Help::removetowpoints(msg));
 
