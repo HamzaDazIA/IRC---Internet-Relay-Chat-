@@ -10,8 +10,8 @@
 
 class Invite : public Command
 {
-private:
-    Server *server;
+// private:
+//     Server *server;
 
 public:
     Invite();

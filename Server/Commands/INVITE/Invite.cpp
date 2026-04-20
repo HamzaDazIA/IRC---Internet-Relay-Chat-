@@ -64,7 +64,7 @@ std::map<std::string, Channel>& channels = server->getChannels();
     }
 
     // ✅ add to invited list
-    // channel.getInvited().push_back(target);
+    channel.getInvited()[target->getFd()] = target;
 
     // 📩 send to target
     std::string inviteMsg =
