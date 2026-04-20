@@ -47,7 +47,7 @@
         int start_server(void);
         void removeNickMap(std::string nick);
         // set Containers
-        void check_nickname(std::string nickname, std::string old);
+        void check_nickname(std::string nickname, std::string old, int fd);
         void set_NickNames(std::string Nick, std::map<int, Client>::iterator &client);
         void fd_to_NonBlocking(int &fd);
         Client* getClientByNick(const std::string& nick);

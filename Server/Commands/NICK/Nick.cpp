@@ -72,7 +72,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         // Try to register/update nickname
                         std::string oldNickname = it_client->second.getNickname();
-                        server->check_nickname(commandss[1], oldNickname);
+                        server->check_nickname(commandss[1], oldNickname , it_client->first);
                         it_client->second.setNickname(commandss[1]);
                         server->set_NickNames(commandss[1], it_client);
                         std::cout << "Client " << it_client->first << " set nickname to: " << commandss[1] << std::endl;

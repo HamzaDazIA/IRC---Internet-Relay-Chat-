@@ -101,9 +101,9 @@ std::map<int, Client*>& Channel::getOperators(){
     return this->operators;
 }
 // members methods
-std::map<std::string, Client*>& Channel::getNick(){
-    return this->nick;
-}
+// std::map<std::string, Client*>& Channel::getNick(){
+//     return this->nick;
+// }
 
 void Channel::removeMember(Client* client){
     if (members.find(client->getFd()) != members.end())
@@ -124,9 +124,9 @@ bool Channel::isMember(Client *client)
         return true;
     return false;
 }
-void Channel::addOperatornick(Client* client){
-    this->nick[client->getNickname()] = client;
-}
+// void Channel::addOperatornick(Client* client){
+//     this->nick[client->getNickname()] = client;
+// }
 // operators methods
 void Channel::addOperator(Client* client){
     this->operators[client->getFd()] = client;

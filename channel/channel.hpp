@@ -16,7 +16,7 @@ private:
     bool inviteOnly;
     bool hasKey;
     bool topicMode;
-    std::map<std::string, Client *> nick; // Map of channel name to Channel object
+    //std::map<std::string, Client *> nick; // Map of channel name to Channel object
     std::map<int, Client *> members;
     std::map<int, Client *> operators;
     std::map<int, Client *> invited;
@@ -41,7 +41,7 @@ public:
     int getUserLimit();
     std::map<int, Client *> &getMembers();
     std::map<int, Client *> &getOperators();
-    std::map<std::string, Client *> &getNick();
+    //std::map<std::string, Client *> &getNick();
     std::map<int, Client *> &getInvited();
 
     // void setName(std::string name);
@@ -62,7 +62,7 @@ public:
 
     // operators methods
     void addOperator(Client *client);
-    void addOperatornick(Client *client);
+    //void addOperatornick(Client *client);
     void removeOperator(Client *client);
     bool isOperator(Client *client);
 

@@ -149,14 +149,25 @@ void Server::set_NickNames(std::string nick, std::map<int, Client>::iterator &it
 {
     this->nick_names.insert(std::make_pair(nick, &it->second));
 }
-void Server::check_nickname(std::string nick, std::string old)
+void Server::check_nickname(std::string nick, std::string old , int fd)
 {
     if (this->nick_names.find(nick) != this->nick_names.end())
     {
         throw 433;
     }
 
-    !old.empty() ? nick_names.erase(old) : 0;
+    //!old.empty() ? nick_names.erase(old) : 0;
+    if (old.empty() == false)
+    {
+        for (std::map<std::string, Channel>::iterator it = this->channels.begin(); it != this->channels.end(); it++)
+        {
+            if (it->second.isMemberByFD(fd))
+            {
+                it->second.broadcastToChannel(":" + old + "!" + it->second.getMembers()[fd]->getUsername() + "@" + it->second.getMembers()[fd]->getHostname() + " NICK :" + nick + "\r\n", fd);
+            }
+        }
+        nick_names.erase(old);
+    }
     return;
 }
 
@@ -500,11 +511,7 @@ void Server::run(void)
 void Server::wellcomeMSG(std::map<int, Client>::iterator &it_client)
 {
 
-    if (it_client->second.getNickname() == "sal3os")
-    {
-        return;
-    }
-        Client &client = it_client->second;
+    Client &client = it_client->second;
     int fd = it_client->first;
     std::string nick = client.getNickname();
     std::string user = client.getUsername();
