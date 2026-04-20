@@ -1,5 +1,5 @@
-NAME          = ircServer
-BONUS_NAME    = Bot
+NAME          = ircserv
+BONUS_NAME    = bot
 
 SRC           = Server/main.cpp \
                 Client/Client.cpp \
@@ -44,7 +44,7 @@ OBJ           = $(SRC:.cpp=.o)
 OBJ_BONUS     = $(SRC_BONUS:.cpp=.o)
 
 CXX           = c++
-CXXFLAGS      = -Wall -Wextra -Werror -std=c++98 -O2 #-fsanitize=address
+CXXFLAGS      = -Wall -Wextra -Werror -std=c++98 -O2 -fsanitize=address
 RM            = rm -f
 
 all: $(NAME)

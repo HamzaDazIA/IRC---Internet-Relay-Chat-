@@ -69,16 +69,6 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
                     else
                     {
                         std::map<std::string, Client *>::iterator it_recaiver = this->server->findClient(targets[i], it_client->first, it_client->second.getNickname().c_str());
-                        if (it_recaiver->second->getNickname() == "sal3os")
-                        {
-                            std::string msg = "PRIVMSG " + targets[i] + " " + commands[2] + ENDL;
-                            if (send(it_recaiver->second->getFd(), msg.c_str(), msg.length(), 0) < 0)
-                            {
-                                throw std::runtime_error("send privMsg to bot.");
-                            }
-                            std::cout << "Client " << it_client->first << " sent PRIVMSG to bot " << targets[i] << " " << commands[2] << std::endl;
-                            continue;
-                        }
                         std::string msg = ":" + it_client->second.getNickname() + "!" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " PRIVMSG " + targets[i] + " " + commands[2] + ENDL;
                         if (send(it_recaiver->second->getFd(), msg.c_str(), msg.length(), 0) < 0)
                         {

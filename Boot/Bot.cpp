@@ -6,7 +6,7 @@ void Bot::signalHandler(int sig)
 {
     (void)sig;
     std::cout << "\nSignal received, shutting down bot..." << std::endl;
-    signal_received = 1;
+    exit(0);
 }
 
 Bot::Bot()
@@ -132,10 +132,14 @@ void Bot::options(std::string msg, std::string sender)
 void Bot::handelServerMessage(std::string message)
 {
     message = Help::trim(message);
+    
     std::vector<std::string> args = Help::split_command(message);
+    for (size_t i = 0; i < args.size(); i++)
+    {
+        std::cout << "Arg " << i << ": " << args[i] << std::endl;
+    }
     if (!args.empty())
     {
-        
         if (args.size() > 1 && args[1] == "INVITE" && args[2] == "sal3os")
         {
             std::string join = "JOIN " + args[3] + "\r\n";
@@ -180,8 +184,10 @@ void Bot::Run(char *serverAddress, short port, std::string password)
 
     while (true)
     {
-        if (signal_received)
-            break;
+        if(signal_received == 1)
+        {
+            exit(0);
+        }
         char buffer[512];
         ssize_t bytesRead = recv(this->fd, buffer, sizeof(buffer) - 1, 0);
         if (bytesRead < 0)
@@ -205,7 +211,7 @@ void Bot::Run(char *serverAddress, short port, std::string password)
                 std::cerr << "Nickname is already in use. Please choose a different nickname." << std::endl;
                 break;
             }
-           
+            
             this->handelServerMessage(msg);
         }
     }
