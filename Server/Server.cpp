@@ -39,14 +39,14 @@ std::map<std::string, Channel>::iterator Server::findChannel(std::string channel
     return it;
 }
 
-Client *Server::getClientByNick(const std::string &nick)
+Client* Server::getClientByNick(const std::string& nick)
 {
-    std::map<int, Client>::iterator it = this->clients.begin();
+    std::map<int, Client>::iterator it = clients.begin();
 
-    while (it != this->clients.end())
+    while (it != clients.end())
     {
         if (it->second.getNickname() == nick)
-            return &(it->second);
+            return &(it->second); // ✅ pointer صحيح
         ++it;
     }
     return NULL;
@@ -185,6 +185,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
         Invite invite;
         Topic topic;
 
+        invite.setServer(this);
         topic.setServer(this);
         nick.setServer(this);
         user.setServer(this);
@@ -193,7 +194,6 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
         privmsg.setServer(this);
         kick.setServer(this);
         mode.setServer(this);
-        invite.setServer(this);
 
         if (commandss.size() > 0)
         {

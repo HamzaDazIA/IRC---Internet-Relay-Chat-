@@ -30,7 +30,7 @@ public:
     std::string getName();
     void setInviteOnly(bool status);
     bool isInviteOnly() const;
-    bool getTopicMode();
+    bool getTopicMode() const;
     void setTopicMode(bool mode);
     void removeKey();
     bool isKeyProtected() const;
@@ -65,7 +65,7 @@ public:
     void addOperatornick(Client *client);
     void removeOperator(Client *client);
     bool isOperator(Client *client);
-    
+
         //brodcat methods
     void broadcastToChannel(std::string message , int fd);
     bool isMemberByFD(int fd);

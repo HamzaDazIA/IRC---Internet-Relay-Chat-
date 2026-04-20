@@ -168,7 +168,7 @@ bool Channel::isMemberByFD(int fd)
         return false;
     return true;
 }
-bool Channel::getTopicMode(){
+bool Channel::getTopicMode() const{
     return this->topicMode;
 }
 

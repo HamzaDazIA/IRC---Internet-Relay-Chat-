@@ -23,8 +23,7 @@ int Invite::execute(std::vector<std::string> cmd,
     std::string nick = cmd[1];
     std::string channelName = cmd[2];
 
-    std::map<std::string, Channel> &channels = server->getChannels();
-
+std::map<std::string, Channel>& channels = server->getChannels();
     // ❌ channel not found
     if (channels.find(channelName) == channels.end())
     {
@@ -35,7 +34,7 @@ int Invite::execute(std::vector<std::string> cmd,
     }
 
     Channel &channel = channels[channelName];
-
+    std::cout << "Nick to find: " << nick << std::endl;
     // ❌ target client
     Client *target = server->getClientByNick(nick);
     if (!target)

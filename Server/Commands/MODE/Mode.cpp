@@ -235,6 +235,13 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     else
                         channel.removeOperator(target);
                 }
+                else if (c == 't')
+                {
+                    if (sign == '+')
+                        channel.setTopicMode(true);
+                    else
+                        channel.setTopicMode(false);
+                }
                 else if (c == 'i')
                 {
                     channel.setInviteOnly(sign == '+');
