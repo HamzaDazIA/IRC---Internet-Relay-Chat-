@@ -60,9 +60,8 @@ std::string Help::clear_stirng(std::string str)
 
 std::string Help::removetowpoints(std::string str)
 {
-    size_t pos = str.find(':');
-    if (pos != std::string::npos)
-        return str.substr(pos + 1);
+    if (!str.empty() && str[0] == ':')
+        return str.substr(1);
     return str;
 }
 
