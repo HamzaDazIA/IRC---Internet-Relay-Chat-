@@ -36,6 +36,9 @@ void Server::serverCheckEmptyChannels()
         }
     }
 }
+std::string Server::getServerName() const {
+    return this->serverNAME;
+}
 std::map<std::string, Channel>::iterator Server::findChannel(std::string channel_name, std::string nick, int fd)
 {
     std::map<std::string, Channel>::iterator it = this->channels.find(channel_name);
