@@ -65,7 +65,7 @@ public:
     //void addOperatornick(Client *client);
     void removeOperator(Client *client);
     bool isOperator(Client *client);
-
+    void setFristKey(std::string key);
         //brodcat methods
     void broadcastToChannel(std::string message , int fd);
     bool isMemberByFD(int fd);

@@ -28,9 +28,23 @@ int Join::execute(std::vector<std::string> commands,
 
     // Step 3: check channel name valid
     std::vector<std::string> channel_to_join = spliter(commands[1]);
+    std::vector<std::string> keys;
+
+    if (commands.size() >= 3)
+        keys = spliter(commands[2]);
+    std::cout  << "size of keys is " << keys.size() << "\n\n\n\n" ;
     for (size_t i = 0; i < channel_to_join.size(); i++)
     {
         std::string channel = channel_to_join[i];
+        std::string key = "";
+
+        if (i < keys.size())
+            key = keys[i];
+
+        // if (!key.empty())
+        // {
+
+        // }
         if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
         {
             std::string err = ":server 476 " + it_client->second.getNickname() + " :Bad Channel Mask\r\n";
@@ -45,6 +59,10 @@ int Join::execute(std::vector<std::string> commands,
         {
             Channel new_channel;
             new_channel.setName(channel);
+            if (!key.empty())
+                new_channel.setKey(key);
+            else
+                new_channel.setKey("");
             channels[channel] = new_channel;
         }
 
@@ -57,9 +75,9 @@ int Join::execute(std::vector<std::string> commands,
             return 0;
         }
         Channel &chan = channels[channel];
-        if (chan.isKeyProtected())
+        if (chan.isKeyProtected() && chan.getOperators().size() != 0)
         {
-            if (commands.size() < 3 || commands[2] != chan.getKey())
+            if (commands.size() < 3 || key != chan.getKey())
             {
                 std::string err = ERR_BADCHANNELKEY(
                     it_client->second.getNickname(), channel);
@@ -76,14 +94,7 @@ int Join::execute(std::vector<std::string> commands,
             send(it_client->second.getFd(), err.c_str(), err.size(), 0);
             return 0;
         }
-        Channel &channe = channels[channel];
-        if (channe.isInviteOnly() && !channe.isInvited(&it_client->second))
-        {
-            std::string err = ERR_INVITEONLYCHAN(
-                it_client->second.getNickname(), channel);
-            send(it_client->second.getFd(), err.c_str(), err.size(), 0);
-            return 0;
-        }
+
         // Step 5: check if already member
         if (channels[channel].isMember(&it_client->second))
         {

@@ -81,6 +81,11 @@ void Channel::setKey(std::string key){
     this-> key = key;
     this->hasKey = true;
 }
+
+void Channel::setFristKey(std::string key)
+{
+    this-> key = key;
+}
 void Channel::addUser(Client& client) {
     users.push_back(&client); // or your container logic
 }
