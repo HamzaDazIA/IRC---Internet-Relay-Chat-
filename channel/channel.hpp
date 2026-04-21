@@ -5,6 +5,7 @@
 #include <map>
 #include "../Client/Client.hpp"
 #include <vector>
+#include <sstream>
 class Channel
 {
 private:
@@ -25,6 +26,7 @@ private:
 public:
     Channel();
     ~Channel();
+    std::string getModesString();
     Channel(const std::string &name);
     // bool isKeyProtected() const;
     std::string getName();

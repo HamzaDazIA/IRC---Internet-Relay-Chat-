@@ -20,7 +20,9 @@ void Server::removeChannel(std::string name)
         this->channels.erase(it);
     }
 }
-
+std::string Server::getServerName() const {
+    return this->serverNAME;
+}
 void Server::serverCheckEmptyChannels()
 {
     for (std::map<std::string , Channel>::iterator it = this->channels.begin(); it != this->channels.end();)
@@ -221,7 +223,7 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
         Topic topic;
 
         serverCheckEmptyChannels();
-        
+
 
         invite.setServer(this);
         topic.setServer(this);
@@ -451,7 +453,7 @@ void Server::run(void)
         }
         for (size_t i = 0; i < this->fds.size(); i++)
         {
-            
+
             if (this->fds[i].revents & POLLIN)
             {
 
@@ -485,6 +487,7 @@ void Server::run(void)
                                 {
                                     _channel->second.removeMember(&it->second);
                                     _channel->second.removeOperator(&it->second);
+                                    _channel->second.removeInvite(&it->second);
                                 }
                                 std::string nick = it->second.getNickname();
                                 this->removeNickMap(nick);
