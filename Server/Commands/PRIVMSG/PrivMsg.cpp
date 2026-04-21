@@ -27,7 +27,6 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
 
 
         int idx_message = Help::find_towpoints(commands);
-        std::cout << "idx_message: " << idx_message << std::endl<< std::endl << std::endl;
         if (idx_message == 1)
         {
             std::string err = ERR_NORECIPIENT(nick, commands[0]);
@@ -79,7 +78,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
                     else
                     {
                         std::map<std::string, Client *>::iterator it_recaiver = this->server->findClient(targets[i], it_client->first, it_client->second.getNickname().c_str());
-                        std::string msg = ":" + it_client->second.getNickname() + "!" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " PRIVMSG " + targets[i] + " ;" + commands[2] + ENDL;
+                        std::string msg = ":" + it_client->second.getNickname() + "!" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " PRIVMSG " + targets[i] + " :" + commands[2] + ENDL;
                         if (send(it_recaiver->second->getFd(), msg.c_str(), msg.length(), 0) < 0)
                         {
                             throw std::runtime_error("send privMsg to client recaiver.");

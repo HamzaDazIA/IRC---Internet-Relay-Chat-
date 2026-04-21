@@ -52,7 +52,7 @@ std::string Help::clear_stirng(std::string str)
     std::string temp = "";
     for (size_t i = 0; i < str.length(); i++)
     {
-        if (std::isprint(str[i]))
+        if (std::isprint(str[i]) || str[i] == '\001' )
             temp += str[i];
     }
     return temp;

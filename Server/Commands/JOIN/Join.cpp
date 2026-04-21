@@ -61,8 +61,7 @@ int Join::execute(std::vector<std::string> commands,
             new_channel.setName(channel);
             if (!key.empty())
                 new_channel.setKey(key);
-            else
-                new_channel.setKey("");
+
             channels[channel] = new_channel;
         }
 
