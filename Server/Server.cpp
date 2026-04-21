@@ -12,6 +12,20 @@
 
 int g_signal = 0;
 
+Server::Server() {}
+Server::Server(int port, std::string password)
+{
+    this->port = port;
+    this->password = password;
+}
+
+Server::~Server()
+{
+    for (size_t i = 0; i < fds.size(); i++)
+        close(fds[i].fd);
+}
+
+
 void Server::removeChannel(std::string name)
 {
     std::map<std::string, Channel>::iterator it = this->channels.find(name);
@@ -28,7 +42,7 @@ void Server::serverCheckEmptyChannels()
         if (it->second.getMembers().empty() && it->second.getOperators().empty())
         {
             std::cout << "Removing empty channel: " << it->first << std::endl;
-            it = this->channels.erase(it++);
+            this->channels.erase(it++);
         }
         else
         {
@@ -91,6 +105,16 @@ std::map<std::string, Client *>::iterator Server::findClient(std::string nick_re
         }
         throw std::runtime_error("Error: Recipient nickname does not exist.");
     }
+    if (it_client->second->isRegistered() == false)
+    {
+        std::string err = ERR_NOSUCHNICK(nick_sender, nick_recaiver);
+        if (send(fd, err.c_str(), err.length(), 0) < 0)
+        {
+            throw std::runtime_error("Error sending ERR_NOSUCHNICK to client.");
+        }
+        throw std::runtime_error("Error: Recipient nickname does not exist.");
+    }
+
     return it_client;
 }
 
@@ -101,18 +125,6 @@ void signalHandler(int sig)
     g_signal = 1;
 }
 
-Server::Server() {}
-Server::Server(int port, std::string password)
-{
-    this->port = port;
-    this->password = password;
-}
-
-Server::~Server()
-{
-    for (size_t i = 0; i < fds.size(); i++)
-        close(fds[i].fd);
-}
 
 int Server::get_port(void) const
 {
@@ -148,10 +160,12 @@ void Server::fd_to_NonBlocking(int &fd)
         throw std::runtime_error("Error fnctl: FAILED set file  NON-BLOCK");
     }
 }
+
 void Server::set_NickNames(std::string nick, std::map<int, Client>::iterator &it)
 {
     this->nick_names.insert(std::make_pair(nick, &it->second));
 }
+
 void Server::check_nickname(std::string nick, std::string old , int fd)
 {
     if (this->nick_names.find(nick) != this->nick_names.end())
@@ -159,7 +173,6 @@ void Server::check_nickname(std::string nick, std::string old , int fd)
         throw 433;
     }
 
-    //!old.empty() ? nick_names.erase(old) : 0;
     if (old.empty() == false)
     {
         for (std::map<std::string, Channel>::iterator it = this->channels.begin(); it != this->channels.end(); it++)
@@ -427,6 +440,11 @@ int Server::start_server()
 
 void Server::run(void)
 {
+    std::vector<std::string> pass = Help::split_command(password);
+    if (pass.size() > 1)
+    {
+        throw std::invalid_argument("Error : Password cannot contain spaces because it makes the server unstable.");
+    }
     int server_fd = this->start_server();
     struct pollfd fd_info = {};
     fd_info.fd = server_fd;
@@ -488,6 +506,8 @@ void Server::run(void)
                                 {
                                     _channel->second.removeMember(&it->second);
                                     _channel->second.removeOperator(&it->second);
+                                    _channel->second.removeInvite(&it->second);
+                                    
                                 }
                                 std::string nick = it->second.getNickname();
                                 this->removeNickMap(nick);
