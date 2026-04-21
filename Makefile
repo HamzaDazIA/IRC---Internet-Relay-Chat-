@@ -17,8 +17,8 @@ SRC           = Server/main.cpp \
                 Server/Commands/INVITE/Invite.cpp \
                 Server/Commands/TOPIC/Topic.cpp
 
-SRC_BONUS     = Boot/Bot.cpp \
-                Boot/main.cpp \
+SRC_BONUS     = Bonus/Bot.cpp \
+                Bonus/main.cpp \
                 helper_functions/help.cpp
 
 HEADERS       = Client/Client.hpp \
@@ -37,14 +37,14 @@ HEADERS       = Client/Client.hpp \
                 Server/Commands/INVITE/Invite.hpp \
                 Server/Commands/TOPIC/Topic.hpp
 
-HEADERS_BONUS = Boot/Bot.hpp \
+HEADERS_BONUS = Bonus/Bot.hpp \
                 helper_functions/help.hpp
 
 OBJ           = $(SRC:.cpp=.o)
 OBJ_BONUS     = $(SRC_BONUS:.cpp=.o)
 
 CXX           = c++
-CXXFLAGS      = -Wall -Wextra -Werror -std=c++98 -O2 -fsanitize=address
+CXXFLAGS      = -Wall -Wextra -Werror -std=c++98  -fsanitize=address
 RM            = rm -f
 
 all: $(NAME)
@@ -60,7 +60,7 @@ bonus: $(BONUS_NAME)
 $(BONUS_NAME): $(OBJ_BONUS)
 	$(CXX) $(CXXFLAGS) -o $(BONUS_NAME) $(OBJ_BONUS)
 
-Boot/%.o: Boot/%.cpp $(HEADERS_BONUS)
+Bonus/%.o: Bonus/%.cpp $(HEADERS_BONUS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
