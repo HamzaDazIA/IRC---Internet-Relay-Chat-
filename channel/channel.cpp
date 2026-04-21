@@ -110,6 +110,9 @@ void Channel::removeMember(Client* client){
     {
         this->members.erase(client->getFd());
     }
+    if(operators.find(client->getFd()) != operators.end()){
+        this->operators.erase(client->getFd());
+    }
 }
 void Channel::removeLimit()
 {

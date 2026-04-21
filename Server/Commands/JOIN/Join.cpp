@@ -47,7 +47,7 @@ int Join::execute(std::vector<std::string> commands,
             new_channel.setName(channel);
             channels[channel] = new_channel;
         }
-        
+
         Channel &ch = channels[channel];
         if (ch.isInviteOnly() && !ch.isInvited(&it_client->second))
         {
@@ -106,7 +106,7 @@ int Join::execute(std::vector<std::string> commands,
         std::string msg2 = ":ft_irc.1337 324 "
                         + it_client->second.getNickname()
                         + " " + channel
-                        + " +n\r\n";
+                        + " \r\n";
         send(it_client->second.getFd(), msg2.c_str(), msg2.size(), 0);
 
 // msg3: NAMREPLY (353)
