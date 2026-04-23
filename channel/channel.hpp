@@ -6,6 +6,8 @@
 #include "../Client/Client.hpp"
 #include <vector>
 #include <sstream>
+#include <climits>
+
 class Channel
 {
 private:

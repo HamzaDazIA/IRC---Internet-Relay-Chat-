@@ -4,6 +4,7 @@
 #define ENDL "\r\n"
 
 #include "../helper_functions/help.hpp"
+#include <cstring>
 
 #include <iostream>
 #include <sys/socket.h>

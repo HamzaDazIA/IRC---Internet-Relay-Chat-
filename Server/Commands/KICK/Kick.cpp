@@ -40,9 +40,14 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
                 throw std::runtime_error("send() failed");
             return 0;
         }
-        Channel &currentChan = chan[channel];
-
-
+    Channel &currentChan = chan[channel];
+    if (!currentChan.isOperator(&it_client->second))
+    {
+        std::string err = ERR_CHANOPRIVSNEEDED(it_client->second.getNickname(), channel);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
     std::string target = commands[2];
 // get members of channel
     std::map<int, Client*>& members = currentChan.getMembers();
