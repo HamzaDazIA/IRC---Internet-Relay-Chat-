@@ -108,12 +108,12 @@ Channel &ch = channels[channel];
 
 // Step 6: add client to channel
         channels[channel].addMember(&it_client->second);
-// msg1: JOIN reply
+// msg1: JOIN reply // HNA KAN KYBROADCASTI 2 mrat 
         std::string msg1 = ":" + it_client->second.getNickname()
                         + "!" + it_client->second.getUsername()
                         + "@" + it_client->second.getHostname()
                         + " JOIN " + channel + "\r\n";
-        broadcastToChannel(channels[channel].getMembers(), msg1);
+        // broadcastToChannel(channels[channel].getMembers(), msg1);
 
 // msg2: CHANNEL MODES
         std::string msg2 = ":ft_irc.1337 324 "

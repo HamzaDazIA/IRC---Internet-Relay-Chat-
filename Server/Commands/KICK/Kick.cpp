@@ -76,8 +76,9 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
                         + " :Kicked\r\n";
     broadcastToChannel(members, kickMsg);
 // found → remove from channel
-    currentChan.removeMember(targetClient);    
-    
+    currentChan.removeMember(targetClient);
+    currentChan.removeInvite(targetClient);// ماشي ضروري، غير إذا كنت باغي تمنعهم من الرجوع بلا دعوة
+
     if (currentChan.getMembers().size() == 0 && currentChan.getOperators().size() == 0)
     {
         this->server->removeChannel(channel);
