@@ -9,7 +9,7 @@ Invite::~Invite() {}
 int Invite::execute(std::vector<std::string> cmd,
                     std::map<int, Client>::iterator &it_client)
 {
-    if (cmd.empty() || cmd[0] != "INVITE" || cmd[0] != "invite")
+    if (cmd.empty() || (cmd[0] != "INVITE" && cmd[0] != "invite"))
         return -1;
 
     if (cmd.size() < 3)

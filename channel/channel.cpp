@@ -7,23 +7,23 @@ Channel::Channel(const std::string& name)
 {
     this->name = name;
 }
-std::string Channel::getModesString() {
-    #include <sstream>
+// std::string Channel::getModesString() {
+//     #include <sstream>
 
-        std::string modes = "+";
-        if (this->inviteOnly) modes += "i";
-        if (this->topicMode)  modes += "t";
-        if (!this->key.empty()) modes += "k";
-        if (this->userLimit > 0) modes += "l";
+//         std::string modes = "+";
+//         if (this->inviteOnly) modes += "i";
+//         if (this->topicMode)  modes += "t";
+//         if (!this->key.empty()) modes += "k";
+//         if (this->userLimit > 0) modes += "l";
 
-        if (!this->key.empty()) modes += " " + this->key;
-        if (this->userLimit > 0) {
-            std::stringstream ss;
-            ss << this->userLimit;
-            modes += " " + ss.str();
-        }
-    return modes;
-}
+//         if (!this->key.empty()) modes += " " + this->key;
+//         if (this->userLimit > 0) {
+//             std::stringstream ss;
+//             ss << this->userLimit;
+//             modes += " " + ss.str();
+//         }
+//     return modes;
+// }
 void Channel::setInviteOnly(bool status)
 {
     this->inviteOnly = status;

@@ -64,7 +64,7 @@ int Join::execute(std::vector<std::string> commands,
             channels[channel] = new_channel;
         }
 
-        Channel &ch = channels[channel];
+Channel &ch = channels[channel];
         if (ch.isInviteOnly() && !ch.isInvited(&it_client->second))
         {
             std::string err = ERR_INVITEONLYCHAN(
@@ -72,8 +72,9 @@ int Join::execute(std::vector<std::string> commands,
             send(it_client->second.getFd(), err.c_str(), err.size(), 0);
             return 0;
         }
+
         Channel &chan = channels[channel];
-        if ((chan.isKeyProtected() && chan.getOperators().size() != 0) || chan.isInviteOnly)
+        if (!chan.isInvited(&it_client->second) && ((chan.isKeyProtected() && chan.getOperators().size() != 0) || (chan.isInviteOnly() && !chan.isInvited(&it_client->second))))
         {
             if (commands.size() < 3 || key != chan.getKey())
             {
@@ -83,9 +84,9 @@ int Join::execute(std::vector<std::string> commands,
                 return 0;
             }
         }
-        
+
         Channel &chann = channels[channel];
-        if (chann.getUserLimit() > 0 &&
+        if (!chann.isInvited(&it_client->second) && chann.getUserLimit() > 0 &&
             chann.getMembers().size() >= (size_t)chann.getUserLimit())
         {
             std::string err = ERR_CHANNELISFULL(
@@ -94,6 +95,8 @@ int Join::execute(std::vector<std::string> commands,
             return 0;
         }
 
+        // لتحت ملي غادير ليه Join بنجاح، ماتنساش تمسح ليه الدعوة باش مايبقاش يدخل ديما فابور
+        // ch.removeInvite(&it_client->second);
         // Step 5: check if already member
         if (channels[channel].isMember(&it_client->second))
         {

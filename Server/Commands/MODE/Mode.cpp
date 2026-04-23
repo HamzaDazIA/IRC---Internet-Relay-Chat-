@@ -169,11 +169,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 else if (c == 'l')
                 {
                     if (sign == '+')
-<<<<<<< HEAD
                         channel.setUserLimit(std::atoi(arg.c_str()), &flag);
-=======
-                        channel.setUserLimit(std::atoi(arg.c_str())); // the limits not logic to be negative !!
->>>>>>> 3070139c26e70940ef3286d7153f48a4152bec7c
                     else
                         channel.removeLimit();
                 }

@@ -34,9 +34,9 @@ void Server::removeChannel(std::string name)
         this->channels.erase(it);
     }
 }
-std::string Server::getServerName() const {
-    return this->serverNAME;
-}
+// std::string Server::getServerName() const {
+//     return this->serverNAME;
+// }
 void Server::serverCheckEmptyChannels()
 {
     for (std::map<std::string , Channel>::iterator it = this->channels.begin(); it != this->channels.end();)
@@ -463,10 +463,6 @@ void Server::run(void)
                                     _channel->second.removeMember(&it->second);
                                     _channel->second.removeOperator(&it->second);
                                     _channel->second.removeInvite(&it->second);
-<<<<<<< HEAD
-=======
-                                    
->>>>>>> 3070139c26e70940ef3286d7153f48a4152bec7c
                                 }
                                 std::string nick = it->second.getNickname();
                                 this->removeNickMap(nick);
