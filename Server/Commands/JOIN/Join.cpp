@@ -83,6 +83,7 @@ int Join::execute(std::vector<std::string> commands,
                 return 0;
             }
         }
+        
         Channel &chann = channels[channel];
         if (chann.getUserLimit() > 0 &&
             chann.getMembers().size() >= (size_t)chann.getUserLimit())
