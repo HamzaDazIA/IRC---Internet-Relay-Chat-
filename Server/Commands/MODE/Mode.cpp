@@ -172,7 +172,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 else if (c == 'l')
                 {
                     if (sign == '+')
-                        channel.setUserLimit(std::atoi(arg.c_str()));
+                        channel.setUserLimit(std::atoi(arg.c_str()), &flag);
                     else
                         channel.removeLimit();
                 }
@@ -202,6 +202,10 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
         else
         {
             // handle user mode
+            // if (sign == '+')
+            //     target->setUserMode(true); // Example: setting user mode to true
+            // else
+            //     target->setUserMode(false); // Example: removing user mode
         }
         // return 0;
         // Handle MODE command logic here

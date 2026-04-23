@@ -98,10 +98,26 @@ void Channel::setKey(std::string key){
     this-> key = key;
     this->hasKey = true;
 }
+
+void Channel::setFristKey(std::string key)
+{
+    this-> key = key;
+}
 void Channel::addUser(Client& client) {
     users.push_back(&client); // or your container logic
 }
-void Channel::setUserLimit(int limit){
+void Channel::setUserLimit(int limit, int* flag)
+{
+    if (limit < 0)
+    {
+        *flag = 1;
+        return; // Invalid limit, you might want to handle this case
+    }
+    else if (limit > INT_MAX)
+    {
+        *flag = 1;
+        return; // Limit exceeds maximum integer value, handle as needed
+    }
     this-> userLimit = limit;
     this->hasLimit = true;
 }

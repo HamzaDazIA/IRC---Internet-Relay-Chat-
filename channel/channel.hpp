@@ -49,7 +49,7 @@ public:
     // void setName(std::string name);
     void setTopic(std::string topic);
     void setKey(std::string key);
-    void setUserLimit(int limit);
+    void setUserLimit(int limit, int *flag);
     void removeLimit();
     void broadcast(std::string message);
     bool isInvited(Client *client);
@@ -67,7 +67,7 @@ public:
     //void addOperatornick(Client *client);
     void removeOperator(Client *client);
     bool isOperator(Client *client);
-
+    void setFristKey(std::string key);
         //brodcat methods
     void broadcastToChannel(std::string message , int fd);
     bool isMemberByFD(int fd);
