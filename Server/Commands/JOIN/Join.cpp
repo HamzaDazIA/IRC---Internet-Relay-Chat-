@@ -112,36 +112,83 @@ int Join::execute(std::vector<std::string> commands,
 
         // Step 6: add client to channel
         channels[channel].addMember(&it_client->second);
-        // msg1: JOIN reply // HNA KAN KYBROADCASTI 2 mrat
-        std::string msg1 = ":" + it_client->second.getNickname() + "!" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " JOIN " + channel + "\r\n";
-        // broadcastToChannel(channels[channel].getMembers(), msg1);
+        // Step 7: make first client operator FIRST
+        if (channels[channel].getMembers().size() == 1)
+            channels[channel].addOperator(&it_client->second);
+
+        // msg1: send JOIN to joining client FIRST
+        std::string msg1 = ":" + it_client->second.getNickname()
+                        + "!" + it_client->second.getUsername()
+                        + "@" + it_client->second.getHostname()
+                        + " JOIN " + channel + "\r\n";
+        send(it_client->second.getFd(), msg1.c_str(), msg1.size(), 0); // ← send to joining client first!
+
+        // topic reply
+if (channels[channel].getTopic().empty())
+{
+    std::string topicMsg = ":ft_irc.1337 331 "
+                         + it_client->second.getNickname()
+                         + " " + channel
+                         + " :No topic is set\r\n";
+    send(it_client->second.getFd(), topicMsg.c_str(), topicMsg.size(), 0);
+}
+else
+{
+    std::string topicMsg = ":ft_irc.1337 332 "
+                         + it_client->second.getNickname()
+                         + " " + channel
+                         + " :" + channels[channel].getTopic() + "\r\n";
+    send(it_client->second.getFd(), topicMsg.c_str(), topicMsg.size(), 0);
+}
+
 
         // msg2: CHANNEL MODES
-        std::string msg2 = ":ft_irc.1337 324 " + it_client->second.getNickname() + " " + channel + " \r\n";
+        std::string modes = "+t";
+        if (channels[channel].isKeyProtected())
+            modes += "k";
+        if (channels[channel].getUserLimit() > 0)
+            modes += "l";
+        if (channels[channel].isInviteOnly())
+            modes += "i";
+        std::string msg2 = ":ft_irc.1337 324 "
+                        + it_client->second.getNickname()
+                        + " " + channel
+                        + " " + modes + "\r\n";
         send(it_client->second.getFd(), msg2.c_str(), msg2.size(), 0);
 
         // msg3: NAMREPLY (353)
         std::string namesList = "";
-        std::map<int, Client *> &members = channels[channel].getMembers();
-        std::map<int, Client *>::iterator it;
+        std::map<int, Client*>& members = channels[channel].getMembers();
+        std::map<int, Client*>::iterator it;
         for (it = members.begin(); it != members.end(); it++)
         {
             if (channels[channel].isOperator(it->second))
                 namesList += "@";
             namesList += it->second->getNickname() + " ";
         }
-        std::string msg3 = ":ft_irc.1337 353 " + it_client->second.getNickname() + " = " + channel + " :" + namesList + "\r\n";
+        std::string msg3 = ":ft_irc.1337 353 "
+                        + it_client->second.getNickname()
+                        + " = " + channel
+                        + " :" + namesList + "\r\n";
         send(it_client->second.getFd(), msg3.c_str(), msg3.size(), 0);
 
         // msg4: ENDOFNAMES (366)
-        std::string msg4 = ":ft_irc.1337 366 " + it_client->second.getNickname() + " " + channel + " :End of /NAMES list\r\n";
+        std::string msg4 = ":ft_irc.1337 366 "
+                        + it_client->second.getNickname()
+                        + " " + channel
+                        + " :End of /NAMES list\r\n";
         send(it_client->second.getFd(), msg4.c_str(), msg4.size(), 0);
-        // step 8: broadcast JOIN to all members
-        std::string joinMsg = ":" + it_client->second.getNickname() + "!" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " JOIN " + channel + "\r\n";
-        broadcastToChannel(channels[channel].getMembers(), joinMsg);
-        // Step 7: make first client operator
-        if (channels[channel].getMembers().size() == 1)
-            channels[channel].addOperator(&it_client->second);
+
+        // broadcast JOIN to OTHER members (not joining client)
+        std::map<int, Client*>& allMembers = channels[channel].getMembers();
+        std::map<int, Client*>::iterator mit;
+        for (mit = allMembers.begin(); mit != allMembers.end(); mit++)
+        {
+            if (mit->second->getFd() != it_client->second.getFd())
+            {
+                send(mit->second->getFd(), msg1.c_str(), msg1.size(), 0);
+            }
+        }
     }
     return 0;
 }
