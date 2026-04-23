@@ -38,10 +38,8 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
 {
     if (commandss[0] == this->upper || commandss[0] == this->lower) 
     {
-        // Client must be authenticated (PASS) before setting nickname
         if (it_client->second.isAuthenticated() == true)
         {
-            // Check if nickname parameter is provided
             if (commandss.size() < 2)
             {
                 std::string nick = Help::nick_name(it_client->second.getNickname());
@@ -50,7 +48,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 {
                     throw std::runtime_error("Error sending ERR_NONICKNAMEGIVEN to client.");
                 }
-                throw 431;
+                return 0;
             }
             else
             {
@@ -64,18 +62,16 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         throw std::runtime_error("Error sending ERR_ERRONEUSNICKNAME to client.");
                     }
-                    throw 432;
+                    return 0;
                 }
                 else
                 {  
                     try
                     {
-                        // Try to register/update nickname
                         std::string oldNickname = it_client->second.getNickname();
                         server->check_nickname(commandss[1], oldNickname , it_client->first);
                         it_client->second.setNickname(commandss[1]);
                         server->set_NickNames(commandss[1], it_client);
-                        std::cout << "Client " << it_client->first << " set nickname to: " << commandss[1] << std::endl;
                         if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                         {
                             if (it_client->second.isRegistered() == false)
@@ -96,7 +92,7 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                             {
                                 throw std::runtime_error("Error sending ERR_NICKNAMEINUSE to client.");
                             }
-                            throw 433;
+                            return 0;
                         }
                     }
                 }
@@ -104,14 +100,12 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         }
         else
         {
-            // Client is not authenticated, must set password first
             std::string nick = Help::nick_name(it_client->second.getNickname());
             std::string err = ERR_NOTREGISTERED(nick);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
             {
                 throw std::runtime_error("Error sending ERR_NOTREGISTERED to client.");
             }
-            std::cout << "Send 451 to client " << it_client->first << ": " << err << std::endl;
             return 0;
         }
             

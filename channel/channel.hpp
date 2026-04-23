@@ -31,6 +31,7 @@ public:
     // bool isKeyProtected() const;
     std::string getName();
     void setInviteOnly(bool status);
+    std::string getModesString();
     bool isInviteOnly() const;
     bool getTopicMode() const;
     void setTopicMode(bool mode);

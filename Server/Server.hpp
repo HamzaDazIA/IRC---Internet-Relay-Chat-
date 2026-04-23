@@ -41,6 +41,7 @@
         Server();
         Server(int port, std::string password);
         ~Server();
+        std::string getServerName() const;
         int get_port(void) const ;
         std::string getServerName() const;
         void run(void);

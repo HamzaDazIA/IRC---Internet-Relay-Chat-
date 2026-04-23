@@ -52,7 +52,7 @@ std::string Help::clear_stirng(std::string str)
     std::string temp = "";
     for (size_t i = 0; i < str.length(); i++)
     {
-        if (std::isprint(str[i]))
+        if (std::isprint(str[i]) || str[i] == '\001' )
             temp += str[i];
     }
     return temp;
@@ -60,9 +60,8 @@ std::string Help::clear_stirng(std::string str)
 
 std::string Help::removetowpoints(std::string str)
 {
-    size_t pos = str.find(':');
-    if (pos != std::string::npos)
-        return str.substr(pos + 1);
+    if (!str.empty() && str[0] == ':')
+        return str.substr(1);
     return str;
 }
 
@@ -104,3 +103,4 @@ int Help::getRandomNumber(int min, int max)
 {
     return rand() % (max - min + 1) + min;
 }
+

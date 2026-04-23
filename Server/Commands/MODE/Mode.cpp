@@ -18,7 +18,6 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
     int flag = 0;
     if (command.empty() || (command[0] != "MODE" && command[0] != "mode"))
         return -1;
-    // std::cout << "command[0]: " << command[0] << std::endl;
     if (command[0] == "MODE" || command[0] == "mode")
     {
         if (command.size() < 2)
@@ -32,7 +31,6 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
             // handle channel mode
             std::string channelName = command[1];
             std::map<std::string, Channel> &channels = this->server->getChannels();
-            //  std::cout << "Checking if channel " << channelName << " exists for MODE command." << std::endl;
             if (channels.find(channelName) == channels.end())
             {
                 std::string err = ERR_NOSUCHCHANNEL(it_client->second.getNickname(), channelName);
@@ -114,7 +112,6 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     arg = command[argIndex++];
                 }
 
-                std::cout << "[MODE] " << modeChange << " arg=" << arg << std::endl;
 
                 // ---- APPLY ----
                 if (c == 'o')
@@ -172,7 +169,11 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 else if (c == 'l')
                 {
                     if (sign == '+')
+<<<<<<< HEAD
                         channel.setUserLimit(std::atoi(arg.c_str()), &flag);
+=======
+                        channel.setUserLimit(std::atoi(arg.c_str())); // the limits not logic to be negative !!
+>>>>>>> 3070139c26e70940ef3286d7153f48a4152bec7c
                     else
                         channel.removeLimit();
                 }

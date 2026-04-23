@@ -30,7 +30,7 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 {
                         throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
                 }
-                throw 461;
+                return 0;
             }
             else
             {
@@ -42,7 +42,7 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         throw std::runtime_error("Error sending ERR_ALREADYREGISTERED to client.");
                     }
-                    throw 462;
+                    return 0;
                 }
                 
                 it_client->second.setUsername(Help::clear_stirng(commandss[1]));
@@ -55,10 +55,9 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
                     }
-                    throw 461;
+                    return 0;
                 }
                 it_client->second.setRealname(realname);
-                std::cout << "Client " << it_client->first << " set username to: " << commandss[1] << " and realname to: " << commandss[4] << std::endl;
                 if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                 {
                     if (it_client->second.isRegistered() == false)
@@ -77,7 +76,6 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
             {
                 throw std::runtime_error("Error sending ERR_NOTREGISTERED to client.");
             }
-            std::cout << "Send 451 to client " << it_client->first << ": " << err << std::endl;
             return 0;
         }
     }

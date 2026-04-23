@@ -32,7 +32,6 @@ int Join::execute(std::vector<std::string> commands,
 
     if (commands.size() >= 3)
         keys = spliter(commands[2]);
-    std::cout  << "size of keys is " << keys.size() << "\n\n\n\n" ;
     for (size_t i = 0; i < channel_to_join.size(); i++)
     {
         std::string channel = channel_to_join[i];
@@ -61,8 +60,7 @@ int Join::execute(std::vector<std::string> commands,
             new_channel.setName(channel);
             if (!key.empty())
                 new_channel.setKey(key);
-            else
-                new_channel.setKey("");
+
             channels[channel] = new_channel;
         }
 
@@ -85,6 +83,7 @@ int Join::execute(std::vector<std::string> commands,
                 return 0;
             }
         }
+        
         Channel &chann = channels[channel];
         if (chann.getUserLimit() > 0 &&
             chann.getMembers().size() >= (size_t)chann.getUserLimit())

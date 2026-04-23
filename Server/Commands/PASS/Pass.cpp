@@ -14,7 +14,6 @@ void Pass::checkPASS(std::string pass, std::map<int, Client>::iterator &client)
     std::string pass_server = this->server->get_password();
     if (pass == pass_server)
     {
-        std::cout << "Client " << client->first << " provided correct password." << std::endl;
         client->second.setAuthenticated(true);
         return;
     }
@@ -40,7 +39,7 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_ALREADYREGISTERED to client.");
             }
-            throw 462;
+            return -1;
         }
 
         if (commandss.size() > 1 && !commandss[1].empty())
@@ -52,7 +51,13 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             catch(const std::exception& e)
             {
                 std::cerr << e.what() << std::endl;
-                throw 464; 
+                std::string nick_name = Help::nick_name(it_client->second.getNickname());
+                std::string err = ERR_PASSWDMISMATCH(nick_name);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                {
+                    throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
+                }
+                return 0;
             }
         }   
         else
@@ -62,7 +67,6 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
             }
-            std::cout << "Send 461 to client " << it_client->first << ": " << commandss[0] << "\"" << err << "\"" << std::endl;
             return 0;
         }
     }
