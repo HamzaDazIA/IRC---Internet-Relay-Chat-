@@ -70,6 +70,7 @@
         //iterators
            std::map<std::string, Channel>::iterator findChannel(std::string channel_name, std::string nickname, int fd );
            std::map<std::string, Client *>::iterator findClient(std::string nickname, int fd, const std::string nick_sender);
+           void removeClientFromAllChannels(std::map<int, Client>::iterator &it_client);
 };
 
 #endif

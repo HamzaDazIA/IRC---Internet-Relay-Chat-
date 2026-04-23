@@ -25,7 +25,27 @@ Server::~Server()
         close(fds[i].fd);
 }
 
+void Server::removeClientFromAllChannels(std::map<int, Client>::iterator &it_client) 
+{
+    for (std::map<std::string, Channel>::iterator it_channels = this->channels.begin(); it_channels != this->channels.end(); it_channels++)
+    {
+        if (it_channels->second.isMemberByFD(it_client->first) == true)
+        {
+            std::string msg = ":" + it_client->second.getNickname() + "!~" + it_client->second.getUsername() + "@" + it_client->second.getHostname() + " PART " + it_channels->second.getName() + " :Left all channels" + "\r\n";
 
+            std::map<int, Client *> members = it_channels->second.getMembers();
+            for (std::map<int, Client *>::iterator it = members.begin(); it != members.end(); it++)
+            {
+                if (send(it->second->getFd(), msg.c_str(), msg.size(), 0) < 0)
+                        throw std::runtime_error("send() failed");
+            }
+
+                it_channels->second.removeInvite(&it_client->second);
+            it_channels->second.removeMember(&it_client->second);
+        }
+    }
+    
+}
 void Server::removeChannel(std::string name)
 {
     std::map<std::string, Channel>::iterator it = this->channels.find(name);
