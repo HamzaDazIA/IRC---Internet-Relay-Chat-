@@ -16,7 +16,10 @@ int Join::execute(std::vector<std::string> commands,
     // Step 1: not my command
     if (commands[0] != this->upper && commands[0] != this->lower)
         return 1;
-
+    if (commands.size() == 2 && commands[1] == "0")
+    {
+        this
+    }
     // Step 2: not enough parameters
     if (commands.size() < 2)
     {
