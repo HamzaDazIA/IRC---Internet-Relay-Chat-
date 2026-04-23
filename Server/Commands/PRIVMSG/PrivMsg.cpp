@@ -22,7 +22,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
             }
-            throw 411;
+            return 0;
         }
 
 
@@ -34,7 +34,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
             }
-            throw 411;
+            return 0;
         }
         if (idx_message == -1 && commands.size() == 2)
         {  
@@ -44,7 +44,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
             }
-            throw 412;
+            return 0;
         }
 
         std::vector<std::string> targets = Help::split_target(commands[1]);
@@ -53,7 +53,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             std::string err = ERR_TOOMANYTARGETS(nick, commands[1]);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                 throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
-            throw 407;
+            return 0;
         }
 
         if (commands.size() > 2)
@@ -77,7 +77,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
                             {
                                 throw std::runtime_error("Error sending ERR_NOTEXTTOSEND to client.");
                             }
-                            throw 412;
+                            return 0;
                         }
                         it_chammel->second.broadcastToChannel(commands[2], it_client->first);
                     }

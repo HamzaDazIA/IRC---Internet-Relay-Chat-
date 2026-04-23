@@ -32,7 +32,6 @@ int Join::execute(std::vector<std::string> commands,
 
     if (commands.size() >= 3)
         keys = spliter(commands[2]);
-    std::cout  << "size of keys is " << keys.size() << "\n\n\n\n" ;
     for (size_t i = 0; i < channel_to_join.size(); i++)
     {
         std::string channel = channel_to_join[i];

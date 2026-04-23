@@ -34,7 +34,6 @@ std::map<std::string, Channel>& channels = server->getChannels();
     }
 
     Channel &channel = channels[channelName];
-    std::cout << "Nick to find: " << nick << std::endl;
     // ❌ target client
     Client *target = server->getClientByNick(nick);
     if (!target)
