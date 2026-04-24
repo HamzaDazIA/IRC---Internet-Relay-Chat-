@@ -43,7 +43,7 @@ HEADERS_BONUS = Bonus/Bot.hpp \
 OBJ           = $(SRC:.cpp=.o)
 OBJ_BONUS     = $(SRC_BONUS:.cpp=.o)
 
-CXX           = g++
+CXX           = c++
 CXXFLAGS      = -Wall -Wextra -Werror -std=c++98  -fsanitize=address
 RM            = rm -f
 

@@ -20,7 +20,6 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         
         if (it_client->second.isAuthenticated() == true)
         {
-            // USER command requires 4 parameters: <username> <hostname> <servername> <realname>
             if (commandss.size() < 5)
             {
 

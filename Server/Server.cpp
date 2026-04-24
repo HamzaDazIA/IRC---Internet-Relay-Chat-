@@ -54,9 +54,7 @@ void Server::removeChannel(std::string name)
         this->channels.erase(it);
     }
 }
-// std::string Server::getServerName() const {
-//     return this->serverNAME;
-// }
+
 void Server::serverCheckEmptyChannels()
 {
     for (std::map<std::string , Channel>::iterator it = this->channels.begin(); it != this->channels.end();)
@@ -289,9 +287,9 @@ void Server::handelCommand(std::map<int, Client>::iterator &it_client, std::stri
                 return;
             else if (kick.execute(commandss, it_client) == 0)
                 return;
-            else if (mode.execute(commandss, it_client) == 0) // handel send()
+            else if (mode.execute(commandss, it_client) == 0)
                 return;
-            else if (invite.execute(commandss, it_client) == 0) // handel send()
+            else if (invite.execute(commandss, it_client) == 0) 
                 return;
             else if (topic.execute(commandss, it_client) == 0)
                 return;
@@ -324,7 +322,7 @@ void Server::handelBuffer(std::map<int, Client>::iterator &it_client)
         it_client->second.erase_buffer(0, pos + 1);
         if (!commad.empty())
         {
-            this->handelCommand(it_client, commad); // send command after split him to proccesing
+            this->handelCommand(it_client, commad);
         }
         temp = it_client->second.getBuffer();
         pos = temp.find('\n');
@@ -347,8 +345,7 @@ void Server::handelClient(struct pollfd &even_client)
 
         if (bytesRead < 0)
         {
-            // Handle non-blocking socket errors
-            // EWOULDBLOCK or EAGAIN means no data available yet (not an error for non-blocking)
+
             if (errno == EAGAIN || errno == EWOULDBLOCK)
             {
                 return;
@@ -360,7 +357,7 @@ void Server::handelClient(struct pollfd &even_client)
         }
         else if (bytesRead == 0)
         {
-            // Client disconnected gracefully (closed connection)
+
             throw -1;
         }
         else
@@ -395,9 +392,9 @@ int Server::start_server()
     int opt = 1;
     setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     struct sockaddr_in addr = {};
-    addr.sin_family = AF_INET;         // type of IP is IPv4
-    addr.sin_port = htons(this->port); // set port number we use htons function converts the unsigned short integer hostshort from host byte order to network byte order.
-    addr.sin_addr.s_addr = INADDR_ANY; // Address to accept any incoming messages.
+    addr.sin_family = AF_INET;         
+    addr.sin_port = htons(this->port);
+    addr.sin_addr.s_addr = INADDR_ANY;
     // inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
     if (bind(server_fd, (sockaddr *)(&addr), sizeof(addr)) == FAILED)
     {
@@ -436,7 +433,7 @@ void Server::run(void)
         poll_flag = poll(this->fds.data(), this->fds.size(), -1);
         if (poll_flag == FAILED)
         {
-            if (errno == EINTR) // If poll was interrupted by a signal, we can choose to continue or break the loop
+            if (errno == EINTR)
             {
                 break;
             }
@@ -461,7 +458,7 @@ void Server::run(void)
                     catch (const std::exception &e)
                     {
                         std::cerr << e.what() << std::endl;
-                        continue; // Continue accepting new clients even if one fails
+                        continue; 
                     }
                 }
                 else

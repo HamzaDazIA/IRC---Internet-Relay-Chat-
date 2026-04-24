@@ -55,7 +55,6 @@ int Nick::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 bool status = this->parsingNICK(commandss[1]);
                 if (status == false)
                 {
-                    // 432 ERR_ERRONEUSNICKNAME - Invalid nickname format
                     std::string clientNick = Help::nick_name(it_client->second.getNickname());
                     std::string err = ERR_ERRONEUSNICKNAME(clientNick, commandss[1]);
                     if (send(it_client->first, err.c_str(), err.length(), 0) < 0)

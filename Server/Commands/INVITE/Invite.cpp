@@ -16,7 +16,10 @@ int Invite::execute(std::vector<std::string> cmd,
     {
         std::string err = ERR_NEEDMOREPARAMS(
             it_client->second.getNickname(), "INVITE");
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+        if ( send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0 )
+        {
+            throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
+        }           
         return 0;
     }
 
@@ -29,7 +32,10 @@ std::map<std::string, Channel>& channels = server->getChannels();
     {
         std::string err = ERR_NOSUCHCHANNEL(
             it_client->second.getNickname(), channelName);
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0)
+        {
+            throw std::runtime_error("Error sending ERR_NOSUCHCHANNEL to client.");
+        }
         return 0;
     }
 
@@ -40,7 +46,10 @@ std::map<std::string, Channel>& channels = server->getChannels();
     {
         std::string err = ERR_NOSUCHNICK(
             it_client->second.getNickname(), nick);
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0)
+        {
+            throw std::runtime_error("Error sending ERR_NOSUCHNICK to client.");
+        }
         return 0;
     }
 
@@ -49,7 +58,10 @@ std::map<std::string, Channel>& channels = server->getChannels();
     {
         std::string err = ERR_USERONCHANNEL(
             it_client->second.getNickname(), nick, channelName);
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0)
+        {
+            throw std::runtime_error("Error sending ERR_USERONCHANNEL to client.");
+        }
         return 0;
     }
 
@@ -58,7 +70,10 @@ std::map<std::string, Channel>& channels = server->getChannels();
     {
         std::string err = ERR_CHANOPRIVSNEEDED(
             it_client->second.getNickname(), channelName);
-        send(it_client->second.getFd(), err.c_str(), err.size(), 0);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0)
+        {
+            throw std::runtime_error("Error sending ERR_CHANOPRIVSNEEDED to client.");
+        }
         return 0;
     }
 
@@ -71,14 +86,20 @@ std::map<std::string, Channel>& channels = server->getChannels();
         it_client->second.getUsername() + "@" + it_client->second.getHostname() +
         " INVITE " + nick + " :" + channelName + "\r\n";
 
-    send(target->getFd(), inviteMsg.c_str(), inviteMsg.size(), 0);
+    if (send(target->getFd(), inviteMsg.c_str(), inviteMsg.size(), 0) < 0)
+    {
+        throw std::runtime_error("Error sending INVITE message to target client.");
+    }
 
     // 📤 reply to inviter
     std::string reply =
         ":ft_irc.1337 341 " + it_client->second.getNickname() +
         " " + nick + " " + channelName + "\r\n";
 
-    send(it_client->second.getFd(), reply.c_str(), reply.size(), 0);
+    if (send(it_client->second.getFd(), reply.c_str(), reply.size(), 0) < 0)
+    {
+        throw std::runtime_error("Error sending 341 reply to inviter.");
+    }
 
     return 0;
 }

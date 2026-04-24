@@ -23,7 +23,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
         if (command.size() < 2)
         {
             std::string err = ERR_NEEDMOREPARAMS(it_client->second.getNickname(), "MODE");
-            send(it_client->first, err.c_str(), err.length(), 0);
+            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
             return 0;
         }
         if (!command[1].empty() && command[1][0] == '#') // مشي command[1] == "#"
@@ -34,7 +35,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
             if (channels.find(channelName) == channels.end())
             {
                 std::string err = ERR_NOSUCHCHANNEL(it_client->second.getNickname(), channelName);
-                send(it_client->first, err.c_str(), err.length(), 0);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                    throw std::runtime_error("Error sending ERR_NOSUCHCHANNEL to client.");
                 return 0;
             }
             else
@@ -46,12 +48,15 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     std::string modes = channel.getModesString();
                     std::string response = ":" + serverName + " 324 " + it_client->second.getNickname() +
                                         " " + channelName + " " + modes + "\r\n";
-                    send(it_client->first, response.c_str(), response.length(), 0);
+                    if (send(it_client->first, response.c_str(), response.length(), 0) < 0)
+                        throw std::runtime_error("Error sending channel modes to client.");
+
                     return 0;
                 }
                 if (!channel.isOperator(&it_client->second)) {
                 std::string err = ERR_CHANOPRIVSNEEDED(it_client->second.getNickname(), channelName);
-                send(it_client->first, err.c_str(), err.length(), 0);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                    throw std::runtime_error("Error sending ERR_CHANOPRIVSNEEDED to client.");
                 return 0;
             }
             }
@@ -62,7 +67,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
             {
                 std::string err = ERROR_NOPRIVILEGES(
                     it_client->second.getNickname(), channelName);
-                send(it_client->first, err.c_str(), err.length(), 0);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                    throw std::runtime_error("Error sending ERR_CHANOPRIVSNEEDED to client.");
                 return 0;
             }
             std::string modeStr = command[2];
@@ -92,19 +98,22 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         if (c == 'o') {
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " k * :You must specify a parameter for the key mode. Syntax: <key>.\r\n";
-                            send(it_client->first, err.c_str(), err.length(), 0);
+                            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
                         } else if (c == 'k') {
                             // RPL_INVALIDMODEPARAM (696) لنقص كلمة السر
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " k * :You must specify a parameter for the key mode. Syntax: <key>.\r\n";
-                            send(it_client->first, err.c_str(), err.length(), 0);
+                            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
                         } else if (c == 'l') {
                             // RPL_INVALIDMODEPARAM (696) لنقص الحد الأقصى للمستخدمين
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " l * :You must specify a parameter for the limit mode. Syntax: <limit>.\r\n";
-                            send(it_client->first, err.c_str(), err.length(), 0);
+                            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
                         }
                         continue; // 🔥 مهم جداً: استمر لمعالجة الأنماط التالية ولا تخرج من الدالة
@@ -121,7 +130,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     {
                         std::string err = ERR_NOSUCHNICK(
                             it_client->second.getNickname(), arg);
-                        send(it_client->first, err.c_str(), err.length(), 0);
+                        if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                            throw std::runtime_error("Error sending ERR_NOSUCHNICK to client.");
                         flag = 1;
                         continue;
                     }
@@ -129,7 +139,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                             // ERR_USERNOTINCHANNEL (441)
                             std::string err = ":" + server->getServerName() + " 441 " + it_client->second.getNickname() +
                                             " " + arg + " " + channelName + " :They aren't on that channel\r\n";
-                            send(it_client->first, err.c_str(), err.length(), 0);
+                            if ( send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_USERNOTINCHANNEL to client.");
                              flag = 1;
                             continue; // توقف هنا ولا تجعله operator
                         }
@@ -139,7 +150,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         {
                             std::string err = ERROR_USERNOTINCHANNEL(
                                 it_client->second.getNickname(), arg, channelName);
-                            send(it_client->first, err.c_str(), err.length(), 0);
+                            if ( send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_USERNOTINCHANNEL to client.");
                              flag = 1;
                             continue;
                         }
@@ -179,7 +191,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         it_client->second.getNickname(),
                         std::string(1, c));
 
-                    send(it_client->first, err.c_str(), err.length(), 0);
+                    if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                        throw std::runtime_error("Error sending ERR_UNKNOWNMODE to client.");
                      flag = 1;
                     continue;
                 }
