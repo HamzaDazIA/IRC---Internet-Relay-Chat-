@@ -413,11 +413,11 @@ int Server::start_server()
 
 void Server::run(void)
 {
-    std::vector<std::string> pass = Help::split_command(password);
-    if (pass.size() > 1)
+    if ((this->password.find(' ') != std::string::npos) || this->password.empty())
     {
-        throw std::invalid_argument("Error : Password cannot contain spaces because it makes the server unstable.");
+        throw std::runtime_error("Error: Password cannot contain spaces and cannot be empty.");
     }
+    
     int server_fd = this->start_server();
     struct pollfd fd_info = {};
     fd_info.fd = server_fd;
