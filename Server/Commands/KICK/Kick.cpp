@@ -49,25 +49,22 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
         return 0;
     }
     std::string target = commands[2];
-// get members of channel
+
     std::map<int, Client*>& members = currentChan.getMembers();
     std::map<int, Client*>::iterator it;
 
-// loop to find target
     Client* targetClient = NULL;
     for (it = members.begin(); it != members.end(); it++)
     {
         if (it->second->getNickname() == target)
         {
-            targetClient = it->second; // ← found!
+            targetClient = it->second;
             break;
         }
     }
 
-// after loop - check if found
     if (targetClient == NULL)
     {
-    // not found → send error
         std::string err = ERR_USERNOTINCHANNEL(it_client->second.getNickname(), target, channel);
         if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
             throw std::runtime_error("send() failed");
@@ -80,9 +77,9 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
                         + " " + target
                         + " :Kicked\r\n";
     broadcastToChannel(members, kickMsg);
-// found → remove from channel
+
     currentChan.removeMember(targetClient);
-    currentChan.removeInvite(targetClient);// ماشي ضروري، غير إذا كنت باغي تمنعهم من الرجوع بلا دعوة
+    currentChan.removeInvite(targetClient);
 
     if (currentChan.getMembers().size() == 0 && currentChan.getOperators().size() == 0)
     {
@@ -97,9 +94,9 @@ void Kick::broadcastToChannel(std::map<int, Client *> &members, std::string mess
     for (it = members.begin(); it != members.end(); it++)
     {
         if (send(it->second->getFd(),
-                 message.c_str(),
-                 message.size(),
-                 0) == -1)
+                    message.c_str(),
+                    message.size(),
+                    0) == -1)
             throw std::runtime_error("send() failed");
     }
 }

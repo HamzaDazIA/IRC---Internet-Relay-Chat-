@@ -11,10 +11,10 @@ Join::Join() : Command()
 Join::~Join() {}
 
 int Join::execute(std::vector<std::string> commands,
-                  std::map<int, Client>::iterator &it_client)
+                    std::map<int, Client>::iterator &it_client)
 {
     int flag = 1;
-    // Step 1: not my command
+
     if (commands[0] != this->upper && commands[0] != this->lower)
         return 1;
     if (commands.size() == 2 && commands[1] == "0")
@@ -22,7 +22,7 @@ int Join::execute(std::vector<std::string> commands,
         this->server->removeClientFromAllChannels(it_client);
         return 0;
     }
-    // Step 2: not enough parameters
+
     if (commands.size() < 2)
     {
         std::string err = ":server 461 " + it_client->second.getNickname() + " JOIN :Not enough parameters\r\n";
@@ -31,7 +31,6 @@ int Join::execute(std::vector<std::string> commands,
         return 0;
     }
 
-    // Step 3: check channel name valid
     std::vector<std::string> channel_to_join = spliter(commands[1]);
     std::vector<std::string> keys;
 
@@ -45,10 +44,6 @@ int Join::execute(std::vector<std::string> commands,
         if (i < keys.size())
             key = keys[i];
 
-        // if (!key.empty())
-        // {
-
-        // }
         if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
         {
             std::string err = ":server 476 " + it_client->second.getNickname() + " :Bad Channel Mask\r\n";
@@ -57,7 +52,6 @@ int Join::execute(std::vector<std::string> commands,
             continue;
         }
 
-        // Step 4: find or create channel
         std::map<std::string, Channel> &channels = this->server->getChannels();
         if (channels.find(channel) == channels.end())
         {
@@ -100,9 +94,6 @@ int Join::execute(std::vector<std::string> commands,
             return 0;
         }
 
-        // لتحت ملي غادير ليه Join بنجاح، ماتنساش تمسح ليه الدعوة باش مايبقاش يدخل ديما فابور
-        // ch.removeInvite(&it_client->second);
-        // Step 5: check if already member
         if (channels[channel].isMember(&it_client->second))
         {
             std::string err = ERR_USERONCHANNEL(it_client->second.getNickname(), it_client->second.getNickname(), channel);
@@ -111,39 +102,34 @@ int Join::execute(std::vector<std::string> commands,
             continue;
         }
 
-        // Step 6: add client to channel
         channels[channel].addMember(&it_client->second);
-        // Step 7: make first client operator FIRST
+
         if (channels[channel].getMembers().size() == 1)
             channels[channel].addOperator(&it_client->second);
 
-        // msg1: send JOIN to joining client FIRST
         std::string msg1 = ":" + it_client->second.getNickname()
                         + "!" + it_client->second.getUsername()
                         + "@" + it_client->second.getHostname()
                         + " JOIN " + channel + "\r\n";
-        send(it_client->second.getFd(), msg1.c_str(), msg1.size(), 0); // ← send to joining client first!
+        send(it_client->second.getFd(), msg1.c_str(), msg1.size(), 0);
 
-        // topic reply
 if (channels[channel].getTopic().empty())
 {
     std::string topicMsg = ":ft_irc.1337 331 "
-                         + it_client->second.getNickname()
-                         + " " + channel
-                         + " :No topic is set\r\n";
+                            + it_client->second.getNickname()
+                            + " " + channel
+                            + " :No topic is set\r\n";
     send(it_client->second.getFd(), topicMsg.c_str(), topicMsg.size(), 0);
 }
 else
 {
     std::string topicMsg = ":ft_irc.1337 332 "
-                         + it_client->second.getNickname()
-                         + " " + channel
-                         + " :" + channels[channel].getTopic() + "\r\n";
+                            + it_client->second.getNickname()
+                            + " " + channel
+                            + " :" + channels[channel].getTopic() + "\r\n";
     send(it_client->second.getFd(), topicMsg.c_str(), topicMsg.size(), 0);
 }
 
-
-        // msg2: CHANNEL MODES
         std::string modes = "+t";
         if (channels[channel].isKeyProtected())
             modes += "k";
@@ -157,7 +143,6 @@ else
                         + " " + modes + "\r\n";
         send(it_client->second.getFd(), msg2.c_str(), msg2.size(), 0);
 
-        // msg3: NAMREPLY (353)
         std::string namesList = "";
         std::map<int, Client*>& members = channels[channel].getMembers();
         std::map<int, Client*>::iterator it;
@@ -173,14 +158,12 @@ else
                         + " :" + namesList + "\r\n";
         send(it_client->second.getFd(), msg3.c_str(), msg3.size(), 0);
 
-        // msg4: ENDOFNAMES (366)
         std::string msg4 = ":ft_irc.1337 366 "
                         + it_client->second.getNickname()
                         + " " + channel
                         + " :End of /NAMES list\r\n";
         send(it_client->second.getFd(), msg4.c_str(), msg4.size(), 0);
 
-        // broadcast JOIN to OTHER members (not joining client)
         std::map<int, Client*>& allMembers = channels[channel].getMembers();
         std::map<int, Client*>::iterator mit;
         for (mit = allMembers.begin(); mit != allMembers.end(); mit++)
@@ -207,7 +190,6 @@ std::vector<std::string> Join::spliter(std::string input)
         start = pos + 1;
     }
 
-    // add last part
     result.push_back(input.substr(start));
 
     return result;
@@ -219,9 +201,9 @@ void Join::broadcastToChannel(std::map<int, Client *> &members, std::string mess
     for (it = members.begin(); it != members.end(); it++)
     {
         if (send(it->second->getFd(),
-                 message.c_str(),
-                 message.size(),
-                 0) == -1)
+                    message.c_str(),
+                    message.size(),
+                    0) == -1)
             throw std::runtime_error("send() failed");
     }
 }

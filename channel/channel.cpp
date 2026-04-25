@@ -7,23 +7,6 @@ Channel::Channel(const std::string& name)
 {
     this->name = name;
 }
-// std::string Channel::getModesString() {
-//     #include <sstream>
-
-//         std::string modes = "+";
-//         if (this->inviteOnly) modes += "i";
-//         if (this->topicMode)  modes += "t";
-//         if (!this->key.empty()) modes += "k";
-//         if (this->userLimit > 0) modes += "l";
-
-//         if (!this->key.empty()) modes += " " + this->key;
-//         if (this->userLimit > 0) {
-//             std::stringstream ss;
-//             ss << this->userLimit;
-//             modes += " " + ss.str();
-//         }
-//     return modes;
-// }
 void Channel::setInviteOnly(bool status)
 {
     this->inviteOnly = status;
@@ -113,13 +96,13 @@ void Channel::removeKey(const std::string &key, int &flag)
         this->hasKey = false;
     }
     else
-        flag = 1; // Key does not match, set flag to indicate error
+        flag = 1;
 }
 void Channel::setKey(std::string key, int &flag)
 {
     this-> key = key;
     this->hasKey = true;
-    flag = 0; // Key set successfully, reset flag
+    flag = 0;
 }
 
 void Channel::setFristKey(std::string key)
@@ -127,19 +110,19 @@ void Channel::setFristKey(std::string key)
     this-> key = key;
 }
 void Channel::addUser(Client& client) {
-    users.push_back(&client); // or your container logic
+    users.push_back(&client);
 }
 void Channel::setUserLimit(int limit, int* flag)
 {
     if (limit < 0)
     {
         *flag = 1;
-        return; // Invalid limit, you might want to handle this case
+        return;
     }
     else if (limit > INT_MAX)
     {
         *flag = 1;
-        return; // Limit exceeds maximum integer value, handle as needed
+        return;
     }
     this-> userLimit = limit;
     this->hasLimit = true;
@@ -156,10 +139,6 @@ std::map<int, Client*>& Channel::getMembers(){
 std::map<int, Client*>& Channel::getOperators(){
     return this->operators;
 }
-// members methods
-// std::map<std::string, Client*>& Channel::getNick(){
-//     return this->nick;
-// }
 
 void Channel::removeMember(Client* client){
     if (members.find(client->getFd()) != members.end())
@@ -183,10 +162,6 @@ bool Channel::isMember(Client *client)
         return true;
     return false;
 }
-// void Channel::addOperatornick(Client* client){
-//     this->nick[client->getNickname()] = client;
-// }
-// operators methods
 void Channel::addOperator(Client* client){
     this->operators[client->getFd()] = client;
 }
