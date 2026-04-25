@@ -71,5 +71,3 @@ fclean: clean
 
 re: fclean all bonus
 
-run: fclean all
-	./$(NAME) 8000 ps

@@ -499,6 +499,32 @@ void Server::run(void)
                     }
                 }
             }
+            if (this->fds[i].revents & (POLLERR | POLLHUP | POLLNVAL))
+            {
+                std::map<int, Client>::iterator it = this->clients.find(this->fds[i].fd);
+                if (it != this->clients.end())
+                {
+                    for (std::map<std::string, Channel>::iterator _channel = this->channels.begin(); _channel != this->channels.end(); _channel++)
+                    {
+                        _channel->second.removeMember(&it->second);
+                        _channel->second.removeOperator(&it->second);
+                        _channel->second.removeInvite(&it->second);
+                    }
+                    std::string nick = it->second.getNickname();
+                    this->removeNickMap(nick);
+                    this->clients.erase(it);
+                }
+                for (std::vector<struct pollfd>::iterator p_it = this->fds.begin(); p_it != this->fds.end(); ++p_it)
+                {
+                    if (p_it->fd == this->fds[i].fd)
+                    {
+                        close(p_it->fd);
+                        this->fds.erase(p_it);
+                        i--;
+                        break;
+                    }
+                }
+            }
         }
     }
 }
