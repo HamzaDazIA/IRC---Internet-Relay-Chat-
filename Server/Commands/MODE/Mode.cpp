@@ -125,6 +125,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 // ---- APPLY ----
                 if (c == 'o')
                 {
+                    flag = 0; // Reset flag for each mode change
                     Client *target = server->getClientByNick(arg);
                     if (!target)
                     {
@@ -146,6 +147,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         }
                     else if (sign == '+')
                     {
+                        flag = 0; // Reset flag for successful operation
                         if (check_user_in_channel(target, channel) == false)
                         {
                             std::string err = ERROR_USERNOTINCHANNEL(
@@ -156,34 +158,99 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                             continue;
                         }
                         channel.addOperator(target);
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
                     }
                     else
+                    {
+                        flag = 0; // Reset flag for successful operation
+                         if (check_user_in_channel(target, channel) == false)
+                        {
+                            std::string err = ERROR_USERNOTINCHANNEL(
+                                it_client->second.getNickname(), arg, channelName);
+                            if ( send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_USERNOTINCHANNEL to client.");
+                             flag = 1;
+                            continue;
+                        }
                         channel.removeOperator(target);
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
+                    }
                 }
                 else if (c == 't')
                 {
+                    flag = 0; // Reset flag for each mode change
                     if (sign == '+')
                         channel.setTopicMode(true);
                     else
                         channel.setTopicMode(false);
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
                 }
                 else if (c == 'i')
                 {
+                    flag = 0; // Reset flag for each mode change
                     channel.setInviteOnly(sign == '+');
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
                 }
                 else if (c == 'k')
                 {
+                    flag = 0; // Reset flag for each mode change
                     if (sign == '+')
-                        channel.setKey(arg);
+                        channel.setKey(arg, flag);
                     else
-                        channel.removeKey();
+                    {
+                        if (arg == channel.getKey())
+                            channel.removeKey(arg, flag);
+                        else
+                        {
+                            std::string err = ERR_KEYSET(
+                                it_client->second.getNickname(), channelName);
+
+                            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                                throw std::runtime_error("Error sending ERR_KEYSET to client.");
+                             flag = 1;
+                            continue;
+                        }
+                    }
+                    if (flag == 0)
+                    {
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
+                    }
+                    else
+                    {
+                        std::string err = ERR_KEYSET(
+                            it_client->second.getNickname(), channelName);
+
+                        if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                            throw std::runtime_error("Error sending ERR_KEYSET to client.");
+                        continue;
+                    }
                 }
                 else if (c == 'l')
                 {
+                    flag = 0; // Reset flag for each mode change
                     if (sign == '+')
                         channel.setUserLimit(std::atoi(arg.c_str()), &flag);
                     else
                         channel.removeLimit();
+                                    char fullModes = c;
+                        std::string response = ":" + it_client->second.getNickname() +
+                                            " MODE " + channelName + " " + fullModes + "\r\n";
+                        channel.broadcast(response);
                 }
                 else
                 {
@@ -198,13 +265,13 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 }
             }
             // Notify the channel about the mode change
-            if (flag == 0)
-            {
-            std::string fullModes = command[2];
-            std::string response = ":" + it_client->second.getNickname() +
-                                   " MODE " + channelName + " " + fullModes + "\r\n";
-            channel.broadcast(response);
-            }
+            // if (flag == 0)
+            // {
+            // char fullModes = c;
+            // std::string response = ":" + it_client->second.getNickname() +
+            //                        " MODE " + channelName + " " + fullModes + "\r\n";
+            // channel.broadcast(response);
+            // }
             // For example, you can check the mode flags and parameters and update the channel's mode accordingly
             // Then send appropriate responses back to the client
             // return 0;

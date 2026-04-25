@@ -13,6 +13,7 @@ Join::~Join() {}
 int Join::execute(std::vector<std::string> commands,
                   std::map<int, Client>::iterator &it_client)
 {
+    int flag = 1;
     // Step 1: not my command
     if (commands[0] != this->upper && commands[0] != this->lower)
         return 1;
@@ -63,7 +64,7 @@ int Join::execute(std::vector<std::string> commands,
             Channel new_channel;
             new_channel.setName(channel);
             if (!key.empty())
-                new_channel.setKey(key);
+                new_channel.setKey(key, flag);
 
             channels[channel] = new_channel;
         }

@@ -105,14 +105,21 @@ bool Channel::isKeyProtected() const
 {
     return hasKey;
 }
-void Channel::removeKey()
+void Channel::removeKey(const std::string &key, int &flag)
 {
-    this->key.clear();
-    this->hasKey = false;
+    if (this->key == key)
+    {
+        this->key.clear();
+        this->hasKey = false;
+    }
+    else
+        flag = 1; // Key does not match, set flag to indicate error
 }
-void Channel::setKey(std::string key){
+void Channel::setKey(std::string key, int &flag)
+{
     this-> key = key;
     this->hasKey = true;
+    flag = 0; // Key set successfully, reset flag
 }
 
 void Channel::setFristKey(std::string key)

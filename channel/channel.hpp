@@ -37,7 +37,7 @@ public:
     bool isInviteOnly() const;
     bool getTopicMode() const;
     void setTopicMode(bool mode);
-    void removeKey();
+    void removeKey(const std::string &key, int &flag);
     bool isKeyProtected() const;
     std::string getTopic();
 
@@ -51,7 +51,7 @@ public:
 
     // void setName(std::string name);
     void setTopic(std::string topic);
-    void setKey(std::string key);
+    void setKey(std::string key, int &flag);
     void setUserLimit(int limit, int *flag);
     void removeLimit();
     void broadcast(std::string message);
