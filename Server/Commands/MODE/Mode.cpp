@@ -27,9 +27,8 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
             return 0;
         }
-        if (!command[1].empty() && command[1][0] == '#') // مشي command[1] == "#"
+        if (!command[1].empty() && command[1][0] == '#')
         {
-            // handle channel mode
             std::string channelName = command[1];
             std::map<std::string, Channel> &channels = this->server->getChannels();
             if (channels.find(channelName) == channels.end())
@@ -41,7 +40,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
             }
             else
             {
-                std::string serverName = this->server->getServerName(); // Assuming a method to get server name
+                std::string serverName = this->server->getServerName();
                 Channel channel = channels[channelName];
                 if (command.size() < 3)
                 {
@@ -93,39 +92,36 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 modeChange += c;
                 std::string arg = "";
                 if (c == 'o' || c == 'k' || c == 'l') {
-                    if (argIndex >= command.size()) {
-                        // بدلاً من return 0، نرسل ردوداً محددة لكل حالة ونكمل الـ loop
+                    if (argIndex >= command.size())
+                    {
                         if (c == 'o') {
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " k * :You must specify a parameter for the key mode. Syntax: <key>.\r\n";
                             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                                 throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
-                        } else if (c == 'k') {
-                            // RPL_INVALIDMODEPARAM (696) لنقص كلمة السر
+                        } else if (c == 'k')
+                        {
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " k * :You must specify a parameter for the key mode. Syntax: <key>.\r\n";
                             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                                 throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
-                        } else if (c == 'l') {
-                            // RPL_INVALIDMODEPARAM (696) لنقص الحد الأقصى للمستخدمين
+                        } else if (c == 'l')
+                        {
                             std::string err = ":" + server->getServerName() + " 696 " + it_client->second.getNickname() +
                                             " " + channelName + " l * :You must specify a parameter for the limit mode. Syntax: <limit>.\r\n";
                             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
                                 throw std::runtime_error("Error sending ERR_INVALIDMODEPARAM to client.");
                             flag = 1;
                         }
-                        continue; // 🔥 مهم جداً: استمر لمعالجة الأنماط التالية ولا تخرج من الدالة
+                        continue;
                     }
                     arg = command[argIndex++];
                 }
-
-
-                // ---- APPLY ----
                 if (c == 'o')
                 {
-                    flag = 0; // Reset flag for each mode change
+                    flag = 0;
                     Client *target = server->getClientByNick(arg);
                     if (!target)
                     {
@@ -136,18 +132,18 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                         flag = 1;
                         continue;
                     }
-                    if (!channel.isMember(target)) {
-                            // ERR_USERNOTINCHANNEL (441)
+                    if (!channel.isMember(target))
+                    {
                             std::string err = ":" + server->getServerName() + " 441 " + it_client->second.getNickname() +
                                             " " + arg + " " + channelName + " :They aren't on that channel\r\n";
                             if ( send(it_client->first, err.c_str(), err.length(), 0) < 0)
                                 throw std::runtime_error("Error sending ERR_USERNOTINCHANNEL to client.");
                              flag = 1;
-                            continue; // توقف هنا ولا تجعله operator
+                            continue;
                         }
                     else if (sign == '+')
                     {
-                        flag = 0; // Reset flag for successful operation
+                        flag = 0;
                         if (check_user_in_channel(target, channel) == false)
                         {
                             std::string err = ERROR_USERNOTINCHANNEL(
@@ -165,7 +161,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     }
                     else
                     {
-                        flag = 0; // Reset flag for successful operation
+                        flag = 0;
                          if (check_user_in_channel(target, channel) == false)
                         {
                             std::string err = ERROR_USERNOTINCHANNEL(
@@ -184,7 +180,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 }
                 else if (c == 't')
                 {
-                    flag = 0; // Reset flag for each mode change
+                    flag = 0;
                     if (sign == '+')
                         channel.setTopicMode(true);
                     else
@@ -196,7 +192,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 }
                 else if (c == 'i')
                 {
-                    flag = 0; // Reset flag for each mode change
+                    flag = 0;
                     channel.setInviteOnly(sign == '+');
                                     char fullModes = c;
                         std::string response = ":" + it_client->second.getNickname() +
@@ -205,7 +201,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 }
                 else if (c == 'k')
                 {
-                    flag = 0; // Reset flag for each mode change
+                    flag = 0;
                     if (sign == '+')
                         channel.setKey(arg, flag);
                     else
@@ -242,7 +238,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                 }
                 else if (c == 'l')
                 {
-                    flag = 0; // Reset flag for each mode change
+                    flag = 0;
                     if (sign == '+')
                         channel.setUserLimit(std::atoi(arg.c_str()), &flag);
                     else
@@ -264,31 +260,14 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
                     continue;
                 }
             }
-            // Notify the channel about the mode change
-            // if (flag == 0)
-            // {
-            // char fullModes = c;
-            // std::string response = ":" + it_client->second.getNickname() +
-            //                        " MODE " + channelName + " " + fullModes + "\r\n";
-            // channel.broadcast(response);
-            // }
-            // For example, you can check the mode flags and parameters and update the channel's mode accordingly
-            // Then send appropriate responses back to the client
-            // return 0;
         }
         else
         {
-            // handle user mode
-            // if (sign == '+')
-            //     target->setUserMode(true); // Example: setting user mode to true
-            // else
-            //     target->setUserMode(false); // Example: removing user mode
+            std::string err = ERR_NOSUCHCHANNEL(it_client->second.getNickname(), command[1]);
+            if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                throw std::runtime_error("Error sending ERR_NOSUCHCHANNEL to client.");
+             flag = 1;
         }
-        // return 0;
-        // Handle MODE command logic here
-        // For example, you can check the target (channel or user) and the mode changes
-        // Then send appropriate responses back to the client
-        // return 0;
     }
-    return 0; // Command not handled by this class
+    return 0;
 }
