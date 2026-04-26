@@ -14,3 +14,4 @@ void Command::setServer(Server* srv)
 {
     this->server = srv;
 }
+

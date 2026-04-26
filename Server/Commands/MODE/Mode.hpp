@@ -21,4 +21,5 @@ public:
     bool check_user_in_channel(Client *client, Channel &channel); // Added return type
 };
 
+
 #endif

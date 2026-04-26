@@ -19,4 +19,5 @@ class Join : public Command
         void broadcastToChannel(std::map<int, Client*>& members, std::string message);
 };
 
+
 #endif

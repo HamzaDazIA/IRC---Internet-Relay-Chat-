@@ -20,6 +20,7 @@ SRC           = Server/main.cpp \
 SRC_BONUS     = Bonus/Bot.cpp \
                 Bonus/main.cpp \
                 helper_functions/help.cpp
+                
 
 HEADERS       = Client/Client.hpp \
                 Server/Server.hpp \

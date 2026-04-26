@@ -25,6 +25,7 @@ int Privmsg::execute(std::vector<std::string> commands, std::map<int, Client>::i
             return 0;
         }
 
+        
 
         int idx_message = Help::find_towpoints(commands);
         if (idx_message == 1)

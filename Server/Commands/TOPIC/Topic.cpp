@@ -22,6 +22,7 @@ int Topic::execute(std::vector<std::string> commands,
         return 0;
     }
 
+    
     std::string channel = commands[1];
     if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
     {

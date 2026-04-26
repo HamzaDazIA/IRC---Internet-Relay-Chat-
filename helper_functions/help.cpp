@@ -7,6 +7,7 @@ std::string Help::trim(const std::string &str)
     std::string whitespace = " \t\n\r";
     size_t start = str.find_first_not_of(whitespace);
     
+    
     if (start == std::string::npos)
         return "";
     

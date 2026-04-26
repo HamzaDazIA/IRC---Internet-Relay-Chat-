@@ -92,6 +92,7 @@ void Bot::options(std::string msg, std::string sender)
         {
             throw std::runtime_error("Failed to send GAME response to server.");
         }
+        
     }
     else if (!args.empty() && args[0] == "HELP")
     {

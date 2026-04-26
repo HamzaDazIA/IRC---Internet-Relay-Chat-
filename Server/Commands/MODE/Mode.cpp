@@ -20,6 +20,7 @@ int Mode::execute(std::vector<std::string> command, std::map<int, Client>::itera
         return -1;
     if (command[0] == "MODE" || command[0] == "mode")
     {
+        
         if (command.size() < 2)
         {
             std::string err = ERR_NEEDMOREPARAMS(it_client->second.getNickname(), "MODE");

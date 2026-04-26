@@ -11,6 +11,7 @@ int Invite::execute(std::vector<std::string> cmd,
     if (cmd.size() < 3)
     {
         std::string err = ERR_NEEDMOREPARAMS(
+        
             it_client->second.getNickname(), "INVITE");
         if ( send(it_client->second.getFd(), err.c_str(), err.size(), 0) < 0 )
         {

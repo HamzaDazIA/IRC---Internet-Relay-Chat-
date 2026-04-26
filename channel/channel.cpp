@@ -5,6 +5,7 @@ Channel::Channel() : userLimit(0), hasLimit(false), inviteOnly(false), hasKey(fa
 Channel::~Channel(){}
 Channel::Channel(const std::string& name)
 {
+    
     this->name = name;
 }
 void Channel::setInviteOnly(bool status)

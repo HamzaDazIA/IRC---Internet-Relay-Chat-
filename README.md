@@ -35,3 +35,4 @@ The development of this project relied heavily on the official documentation for
 *   [RFC 2812: Internet Relay Chat: Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812)
 *   [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/)
 *   **AI Usage:** AI was used to help grasp complex network programming paradigms (e.g. non-blocking I/O and multiplexing differences), assist in understanding the C++98 constraints, understand IRC message formats, and assist with boilerplate documentation formatting. It was not used to generate the core operational logic of the TCP server or the specific RFC command implementations.
+

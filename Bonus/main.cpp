@@ -3,6 +3,7 @@
 
 int main(int ac, char **av)
 {
+    
     if (ac != 4)
     {
         std::cerr << "Error: you need this from : ./bot <Address of server> <Port> <Password>." << std::endl;

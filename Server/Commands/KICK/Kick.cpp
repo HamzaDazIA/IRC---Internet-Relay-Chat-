@@ -18,6 +18,7 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
 
     if (commands.size() < 3)
     {
+       
         std::string err = ":server 461 " + it_client->second.getNickname() + " KICK :Not enough parameters\r\n";
         if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
             throw std::runtime_error("send() failed");
@@ -25,6 +26,7 @@ int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iter
     }
         std::string channel = commands[1];
 
+        
         if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
         {
             std::string err = ":server 476 " + it_client->second.getNickname() + " :Bad Channel Mask\r\n";

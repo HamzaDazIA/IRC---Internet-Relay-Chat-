@@ -7,6 +7,7 @@ Client::~Client()
 }
 void Client::setHostname(const std::string host)
 {
+    
     if (host == "127.0.0.1")
     {
         hostname = "localhost";

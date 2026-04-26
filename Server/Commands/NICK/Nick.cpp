@@ -21,7 +21,6 @@ bool Nick::parsingNICK(std::string &nick)
         return false;
     std::string allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789[]\\`_^{|}-";
 
-
     for (size_t i = 0; i < nick.size(); i++)
     {
         if (allowed.find(nick[i]) == std::string::npos)

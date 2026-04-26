@@ -19,6 +19,7 @@ int Join::execute(std::vector<std::string> commands,
         return 1;
     if (commands.size() == 2 && commands[1] == "0")
     {
+   
         this->server->removeClientFromAllChannels(it_client);
         return 0;
     }

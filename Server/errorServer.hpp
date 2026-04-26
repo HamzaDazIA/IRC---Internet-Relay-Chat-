@@ -28,6 +28,7 @@
 // 451 ERR_NOTREGISTERED - Returned when client tries to execute a command that requires registration before completing registration
 #define ERR_NOTREGISTERED(nick) (":ft_irc.1337 451 " + (nick) + " :You have not registered" + ENDL)
 
+
 // 443 ERR_USERONCHANNEL - client already in channel
 // Format: "<client> <nick> <user> <channel> :is already on channel"
 #define ERR_USERONCHANNEL(nick, user, channel) (":ft_irc.1337 443 " + (nick) + " " + (user) + " " + (channel) + " :is already on channel" + ENDL)
