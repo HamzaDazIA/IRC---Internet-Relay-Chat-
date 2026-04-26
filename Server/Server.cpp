@@ -345,15 +345,8 @@ void Server::handelClient(struct pollfd &even_client)
 
         if (bytesRead < 0)
         {
+            throw -1;
 
-            if (errno == EAGAIN || errno == EWOULDBLOCK)
-            {
-                return;
-            }
-            else
-            {
-                throw -1;
-            }
         }
         else if (bytesRead == 0)
         {
@@ -433,14 +426,6 @@ void Server::run(void)
         poll_flag = poll(this->fds.data(), this->fds.size(), -1);
         if (poll_flag == FAILED)
         {
-            if (errno == EINTR)
-            {
-                break;
-            }
-            else
-            {
-                throw std::runtime_error("Error poll: FAILED polling fds.");
-            }
             throw std::runtime_error("Error poll: FAILED polling fds.");
         }
         for (size_t i = 0; i < this->fds.size(); i++)

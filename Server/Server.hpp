@@ -14,7 +14,6 @@
 #include "../helper_functions/help.hpp"
 #include <sstream>
 #include <set>
-#include <cerrno>
 #include <cstdlib>
 #include <signal.h>
 #include <arpa/inet.h>

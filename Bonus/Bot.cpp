@@ -102,7 +102,7 @@ void Bot::options(std::string msg, std::string sender)
         }
     }
 
-    else if (!args.empty() && args[0] == "SHUTDOWN")
+    if (!args.empty() && args[0] == "SHUTDOWN")
     {
         std::string exitMsg = "PRIVMSG " + sender + " :Goodbye!\r\n";
         if (send(this->fd, exitMsg.c_str(), exitMsg.length(), 0) < 0)
@@ -111,17 +111,8 @@ void Bot::options(std::string msg, std::string sender)
         }
         signal_received = 1;
     }
-    else
-    {
-        std::string unknownCmdMsg = "PRIVMSG " + sender + " :Unknown command. Type HELP for a list of available commands.\r\n";
-        if (send(this->fd, unknownCmdMsg.c_str(), unknownCmdMsg.length(), 0) < 0)
-        {
-            throw std::runtime_error("Failed to send unknown command response to server.");
-        }
-        return;
-    }
-}
 
+}
 void removeTowPoints (std::string &message)
 {
     size_t pos = message.find(':');
