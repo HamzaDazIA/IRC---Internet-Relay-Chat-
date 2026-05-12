@@ -1,0 +1,104 @@
+#include "Kick.hpp"
+#include "../../Server.hpp"
+#include "../../../channel/channel.hpp"
+#include "../../../Client/Client.hpp"
+
+Kick::Kick() : Command()
+{
+    this->upper = "KICK";
+    this->lower = "kick";
+}
+
+Kick::~Kick() {}
+
+int Kick::execute(std::vector<std::string> commands, std::map<int, Client>::iterator &it_client)
+{
+    if (commands[0] != this->upper && commands[0] != this->lower)
+        return 1;
+
+    if (commands.size() < 3)
+    {
+       
+        std::string err = ":server 461 " + it_client->second.getNickname() + " KICK :Not enough parameters\r\n";
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
+        std::string channel = commands[1];
+
+        
+        if (channel.empty() || (channel[0] != '#' && channel[0] != '&'))
+        {
+            std::string err = ":server 476 " + it_client->second.getNickname() + " :Bad Channel Mask\r\n";
+            if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+                throw std::runtime_error("send() failed");
+            return 0;
+        }
+        std::map<std::string, Channel> &chan = this->server->getChannels();
+        if (chan.find(channel) == chan.end())
+        {
+            std::string err = ERR_NOSUCHCHANNEL(it_client->second.getNickname(), channel);
+            if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+                throw std::runtime_error("send() failed");
+            return 0;
+        }
+    Channel &currentChan = chan[channel];
+    if (!currentChan.isOperator(&it_client->second))
+    {
+        std::string err = ERR_CHANOPRIVSNEEDED(it_client->second.getNickname(), channel);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
+    std::string target = commands[2];
+
+    std::map<int, Client*>& members = currentChan.getMembers();
+    std::map<int, Client*>::iterator it;
+
+    Client* targetClient = NULL;
+    for (it = members.begin(); it != members.end(); it++)
+    {
+        if (it->second->getNickname() == target)
+        {
+            targetClient = it->second;
+            break;
+        }
+    }
+
+    if (targetClient == NULL)
+    {
+        std::string err = ERR_USERNOTINCHANNEL(it_client->second.getNickname(), target, channel);
+        if (send(it_client->second.getFd(), err.c_str(), err.size(), 0) == -1)
+            throw std::runtime_error("send() failed");
+        return 0;
+    }
+    std::string kickMsg = ":" + it_client->second.getNickname()
+                        + "!" + it_client->second.getUsername()
+                        + "@" + it_client->second.getHostname()
+                        + " KICK " + channel
+                        + " " + target
+                        + " :Kicked\r\n";
+    broadcastToChannel(members, kickMsg);
+
+    currentChan.removeMember(targetClient);
+    currentChan.removeInvite(targetClient);
+
+    if (currentChan.getMembers().size() == 0 && currentChan.getOperators().size() == 0)
+    {
+        this->server->removeChannel(channel);
+    }
+    return 0;
+}
+
+void Kick::broadcastToChannel(std::map<int, Client *> &members, std::string message)
+{
+    std::map<int, Client *>::iterator it;
+    for (it = members.begin(); it != members.end(); it++)
+    {
+        if (send(it->second->getFd(),
+                    message.c_str(),
+                    message.size(),
+                    0) == -1)
+            throw std::runtime_error("send() failed");
+    }
+}
