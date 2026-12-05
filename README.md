@@ -1,38 +1,115 @@
-*This project has been created as part of the 42 curriculum by <login1>, <login2>.*
+# ft_irc
 
-# ft_irc (Internet Relay Chat Server)
+**A C++98 IRC server built as part of the 42 curriculum.**
 
-## Description
-ft_irc is a project from the 42 school curriculum that involves building a functional Internet Relay Chat (IRC) server from scratch in C++98. The goal of this project is to understand the inner workings of an IRC server format, handle concurrent client connections using I/O multiplexing (such as `poll`, `select`, or `epoll`), and implement core IRC protocol functionalities. This server allows users to connect, join channels, send private messages, and execute various IRC commands.
+The server handles multiple TCP clients with non-blocking sockets and `poll`. Clients can register, join channels, exchange messages, and manage channels through operator commands. A separate bonus bot provides simple recommendations.
 
-## Instructions
+## Features
 
-### Compilation
-The project includes a `Makefile` to automate the compilation process. To compile the server, simply run:
+| Area | Implemented commands |
+| --- | --- |
+| Connection registration | `PASS`, `NICK`, `USER` |
+| Channels and messaging | `JOIN`, `PRIVMSG`, `TOPIC` |
+| Channel administration | `KICK`, `INVITE`, `MODE` |
+
+The project implements a subset of IRC rather than the complete protocol.
+
+## Build
+
+Use a POSIX environment such as Linux or macOS with Make and a C++ compiler.
+
 ```bash
+git clone https://github.com/HamzaDazIA/IRC---Internet-Relay-Chat-.git
+cd IRC---Internet-Relay-Chat-
 make
 ```
 
-### Execution
-The server requires a port number and a connection password to start. Run the following command:
+The Makefile uses `-std=c++98`, `-Wall -Wextra -Werror`, and AddressSanitizer. Your compiler must support `-fsanitize=address`.
+
+| Command | Result |
+| --- | --- |
+| `make` | Build `ircserv` |
+| `make bonus` | Build `bot` |
+| `make clean` | Remove object files |
+| `make fclean` | Remove objects and both executables |
+| `make re` | Rebuild the server and bot |
+
+## Start the server
+
 ```bash
-./ircserv <port> <password>
-```
-**Example:**
-```bash
-./ircserv 6667 mypassword
+./ircserv 6667 localpass
 ```
 
-### Connect to the Server
-You can connect to the server using any standard IRC client, such as irssi, WeeChat, or Netcat.
+The arguments are a listening port and a nonempty connection password.
+
+## Connect and chat
+
+With irssi installed, connect from another terminal:
+
 ```bash
-irssi -c 127.0.0.1 -p 6667 -w mypassword
+irssi -c 127.0.0.1 -p 6667 -w localpass
 ```
 
-## Resources
-The development of this project relied heavily on the official documentation for the IRC protocol alongside various networking resources:
-*   [RFC 1459: Internet Relay Chat Protocol](https://datatracker.ietf.org/doc/html/rfc1459)
-*   [RFC 2812: Internet Relay Chat: Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812)
-*   [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/)
-*   **AI Usage:** AI was used to help grasp complex network programming paradigms (e.g. non-blocking I/O and multiplexing differences), assist in understanding the C++98 constraints, understand IRC message formats, and assist with boilerplate documentation formatting. It was not used to generate the core operational logic of the TCP server or the specific RFC command implementations.
+Inside the IRC client:
 
+```text
+/join #general
+/msg #general Hello from ft_irc!
+/topic #general A place to talk about systems programming
+```
+
+Connect a second client to the same channel to exchange messages.
+
+### Inspect the protocol with Netcat
+
+Open an interactive connection:
+
+```bash
+nc -C 127.0.0.1 6667
+```
+
+For Netcat versions supporting `-C`, this sends CRLF line endings. Enter each command on its own line:
+
+```text
+PASS localpass
+NICK hamza
+USER hamza 0 * :Hamza
+JOIN #general
+PRIVMSG #general :Hello from a raw TCP client!
+```
+
+If your Netcat version does not support `-C`, use an IRC client or another TCP tool that can send CRLF-terminated lines.
+
+## Bonus bot
+
+Keep the server running, then build and connect the bot:
+
+```bash
+make bonus
+./bot 127.0.0.1 6667 localpass
+```
+
+The bot uses the nickname `sal3os` and joins `#general`. Its command handler includes `HELP`, `MOVIE`, `GAME`, and `MUSICS`. The `JOCK` command is a placeholder response.
+
+## Repository layout
+
+| Directory | Purpose |
+| --- | --- |
+| [Server/](Server/) | Listening socket, event loop, client lifecycle |
+| [Server/Commands/](Server/Commands/) | IRC command implementations |
+| [Client/](Client/) | Client state |
+| [channel/](channel/) | Channel membership and operator state |
+| [Bonus/](Bonus/) | Bot executable |
+| [helper_functions/](helper_functions/) | Shared parsing and utility functions |
+
+## Learning focus
+
+TCP sockets, non-blocking I/O, event multiplexing, protocol parsing, client state, and C++98 design.
+
+## Resources and AI usage
+
+- [RFC 1459 — Internet Relay Chat Protocol](https://datatracker.ietf.org/doc/html/rfc1459)
+- [RFC 2812 — IRC Client Protocol](https://datatracker.ietf.org/doc/html/rfc2812)
+- [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/)
+
+The existing project documentation records AI assistance for learning networking concepts, IRC message formats, and documentation formatting. This README refresh also used AI assistance and was checked against the repository's source and build files.
