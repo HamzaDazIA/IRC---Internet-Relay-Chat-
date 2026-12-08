@@ -5,6 +5,7 @@
 
 class Client
 {
+    
     private:
         int fd;
         std::string nickname;

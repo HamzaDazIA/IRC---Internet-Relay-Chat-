@@ -12,6 +12,7 @@ User::~User()
 
 }
 
+
 int User::execute(std::vector<std::string> commandss, std::map<int, Client>::iterator &it_client)
 {
     if (commandss[0] == this->upper || commandss[0] == this->lower)
@@ -20,7 +21,6 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         
         if (it_client->second.isAuthenticated() == true)
         {
-            // USER command requires 4 parameters: <username> <hostname> <servername> <realname>
             if (commandss.size() < 5)
             {
 
@@ -30,7 +30,7 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                 {
                         throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
                 }
-                throw 461;
+                return 0;
             }
             else
             {
@@ -42,11 +42,22 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
                     {
                         throw std::runtime_error("Error sending ERR_ALREADYREGISTERED to client.");
                     }
-                    throw 462;
+                    return 0;
                 }
-
+                
                 it_client->second.setUsername(Help::clear_stirng(commandss[1]));
-                it_client->second.setRealname(Help::clear_stirng(commandss[4]));
+                std::string realname = Help::removetowpoints(Help::clear_stirng(commandss[4]));
+                if (realname.empty())
+                {
+                    std::string nick = Help::nick_name(it_client->second.getNickname());
+                    std::string err = ERR_NEEDMOREPARAMS(nick, cmd);
+                    if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                    {
+                        throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
+                    }
+                    return 0;
+                }
+                it_client->second.setRealname(realname);
                 if (it_client->second.getNickname() != "" && it_client->second.getUsername() != "")
                 {
                     if (it_client->second.isRegistered() == false)
@@ -60,12 +71,12 @@ int User::execute(std::vector<std::string> commandss, std::map<int, Client>::ite
         else
         {
             std::string nick = Help::nick_name(it_client->second.getNickname());
-            std::string err = ERR_PASSWDMISMATCH(nick);
+            std::string err = ERR_NOTREGISTERED(nick);
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
             {
-                throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
+                throw std::runtime_error("Error sending ERR_NOTREGISTERED to client.");
             }
-            throw 464; 
+            return 0;
         }
     }
     else

@@ -1,33 +1,39 @@
 #include "channel.hpp"
 #include <sys/socket.h>
 
-Channel::Channel() : inviteOnly(false) {}
-
+Channel::Channel() : userLimit(0), hasLimit(false), inviteOnly(false), hasKey(false), topicMode(true) {}
 Channel::~Channel(){}
 Channel::Channel(const std::string& name)
 {
+    
     this->name = name;
 }
 void Channel::setInviteOnly(bool status)
 {
     this->inviteOnly = status;
 }
-// std::string Channel::getKey() const
-// {
-//     return key;
-// }
+std::string Channel::getModesString() {
+    #include <sstream>
+
+        std::string modes = "+";
+        if (this->inviteOnly) modes += "i";
+        if (this->topicMode)  modes += "t";
+        if (!this->key.empty()) modes += "k";
+        if (this->userLimit > 0) modes += "l";
+
+        if (!this->key.empty()) modes += " " + this->key;
+        if (this->userLimit > 0) {
+            std::stringstream ss;
+            ss << this->userLimit;
+            modes += " " + ss.str();
+        }
+    return modes;
+}
 bool Channel::isInviteOnly() const
 {
     return inviteOnly;
 }
-// bool Channel::isKeyProtected() const
-// {
-//     return hasKey;
-// }
-// bool Channel::isInviteOnly() const
-// {
-//     return this->inviteOnly;
-// }
+
 std::string Channel::getName()
 {
     return this->name;
@@ -83,26 +89,46 @@ bool Channel::isKeyProtected() const
 {
     return hasKey;
 }
-void Channel::removeKey()
+void Channel::removeKey(const std::string &key, int &flag)
 {
-    this->key.clear();
-    this->hasKey = false;
+    if (this->key == key)
+    {
+        this->key.clear();
+        this->hasKey = false;
+    }
+    else
+        flag = 1;
 }
-void Channel::setKey(std::string key){
+void Channel::setKey(std::string key, int &flag)
+{
     this-> key = key;
     this->hasKey = true;
+    flag = 0;
+}
+
+void Channel::setFristKey(std::string key)
+{
+    this-> key = key;
 }
 void Channel::addUser(Client& client) {
-    users.push_back(&client); // or your container logic
+    users.push_back(&client);
 }
-void Channel::setUserLimit(int limit){
+void Channel::setUserLimit(int limit, int* flag)
+{
+    if (limit < 0)
+    {
+        *flag = 1;
+        return;
+    }
+    else if (limit > INT_MAX)
+    {
+        *flag = 1;
+        return;
+    }
     this-> userLimit = limit;
     this->hasLimit = true;
 }
-// void Channel::removeMember(Client* client)
-// {
-//     members.erase(client->getFd());
-// }
+
 void Channel::addMember(Client* client)
 {
     members[client->getFd()] = client;
@@ -114,15 +140,14 @@ std::map<int, Client*>& Channel::getMembers(){
 std::map<int, Client*>& Channel::getOperators(){
     return this->operators;
 }
-// members methods
-std::map<std::string, Client*>& Channel::getNick(){
-    return this->nick;
-}
 
 void Channel::removeMember(Client* client){
     if (members.find(client->getFd()) != members.end())
     {
         this->members.erase(client->getFd());
+    }
+    if(operators.find(client->getFd()) != operators.end()){
+        this->operators.erase(client->getFd());
     }
 }
 void Channel::removeLimit()
@@ -130,26 +155,14 @@ void Channel::removeLimit()
     this->userLimit = 0;
     this->hasLimit = false;
 }
-bool Channel::isMember(Client* client)
+bool Channel::isMember(Client *client)
 {
-    std::map<int, Client*>::iterator it = members.begin();
-
-    // std::cout << "it->second->getNickname(): " << it->second->getNickname() << std::endl;
-    // std::cout << "client->getNickname(): " << client->getNickname() << std::endl;
-    while (it != members.end())
-    {
-                std::cout << "it nick: " << it->second->getNickname() << std::endl;
-        std::cout << "client nick: " << client->getNickname() << std::endl;
-        if (it->second->getNickname() == client->getNickname())
-            return true;
-        ++it;
-    }
+    if (!client)
+        return false;
+    if (members.find(client->getFd()) != members.end())
+        return true;
     return false;
 }
-void Channel::addOperatornick(Client* client){
-    this->nick[client->getNickname()] = client;
-}
-// operators methods
 void Channel::addOperator(Client* client){
     this->operators[client->getFd()] = client;
 }
@@ -165,4 +178,36 @@ bool Channel::isOperator(Client* client){
     if (operators.find(client->getFd()) != operators.end())
         return true;
     return false;
+}
+
+void Channel::broadcastToChannel(std::string message , int fd)
+{
+
+    std::map<int, Client *>::iterator sender = this->members.find(fd);
+    for (std::map<int, Client *>::iterator it = this->members.begin(); it != this->members.end(); it++)
+    {
+        if (it->second->getFd() == fd)
+            continue;
+        std::string msg = ":" + sender->second->getNickname() + "!"
+            + sender->second->getUsername() + "@"
+                + sender->second->getHostname() + " PRIVMSG "
+                    + this->getName() + " :" + message + "\r\n";
+
+        if (send(it->second->getFd(), msg.c_str(), msg.size(), 0) < 0)
+            throw std::runtime_error("send() failed");
+    }
+}
+
+bool Channel::isMemberByFD(int fd)
+{
+    if (this->members.find(fd) == this->members.end())
+        return false;
+    return true;
+}
+bool Channel::getTopicMode() const{
+    return this->topicMode;
+}
+
+void Channel::setTopicMode(bool mode){
+    this->topicMode = mode;
 }

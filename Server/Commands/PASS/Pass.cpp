@@ -21,8 +21,8 @@ void Pass::checkPASS(std::string pass, std::map<int, Client>::iterator &client)
     {
         throw std::logic_error("wrong password. Disconnecting.");
     }
-    
 }
+
 
 Pass::~Pass(){}
 
@@ -35,26 +35,30 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
     {
         if (it_client->second.isRegistered())
         {
-            std::string err = ERR_ALREADYREGISTERED(it_client->second.getNickname());
+            std::string err = ERR_ALREADYREGISTERED(Help::nick_name(it_client->second.getNickname()));
             if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
             {
                 throw std::runtime_error("Error sending ERR_ALREADYREGISTERED to client.");
             }
-            throw 462;
+            return -1;
         }
 
-        if (commandss.size() > 1)
+        if (commandss.size() > 1 && !commandss[1].empty())
         {
             try
             {
-                if (commandss[1].empty())
-                    throw std::logic_error("Empty password");
                 this->checkPASS(commandss[1], it_client);
             }
             catch(const std::exception& e)
             {
                 std::cerr << e.what() << std::endl;
-                throw 464; // This causes client disconnect in handelClient
+                std::string nick_name = Help::nick_name(it_client->second.getNickname());
+                std::string err = ERR_PASSWDMISMATCH(nick_name);
+                if (send(it_client->first, err.c_str(), err.length(), 0) < 0)
+                {
+                    throw std::runtime_error("Error sending ERR_PASSWDMISMATCH to client.");
+                }
+                return 0;
             }
         }   
         else
@@ -64,7 +68,6 @@ int  Pass::execute(std::vector<std::string> commandss , std::map<int, Client>::i
             {
                 throw std::runtime_error("Error sending ERR_NEEDMOREPARAMS to client.");
             }
-            std::cout << "Send 461 to client " << it_client->first << ": " << commandss[0] << "\"" << err << "\"" << std::endl;
             return 0;
         }
     }
