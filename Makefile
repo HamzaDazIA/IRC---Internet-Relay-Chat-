@@ -1,4 +1,4 @@
-NAME          = ircserv
+NAME          = ircserv 
 BONUS_NAME    = bot
 
 SRC           = Server/main.cpp \
